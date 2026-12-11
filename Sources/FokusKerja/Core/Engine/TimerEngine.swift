@@ -67,6 +67,12 @@ final class TimerEngine {
         }
     }
 
+    isolated deinit {
+        if let dayChangeObserver { NotificationCenter.default.removeObserver(dayChangeObserver) }
+        stopTicker()
+        xpDeltaTask?.cancel()
+    }
+
     // MARK: - Derived values for views
 
     var activeMode: TimerMode { session.activeMode }
@@ -247,7 +253,8 @@ final class TimerEngine {
         ticker = nil
     }
 
-    private func tick() {
+    /// One wall-clock evaluation. The ticker calls this; tests call it after advancing the injected clock.
+    func tick() {
         guard session.isRunning, let end = session.targetEndDate else {
             stopTicker()
             return
