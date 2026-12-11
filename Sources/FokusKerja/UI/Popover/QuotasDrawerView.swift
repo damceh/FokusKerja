@@ -5,13 +5,8 @@ struct QuotasDrawerView: View {
     @Environment(TimerEngine.self) private var engine
     @Binding var isExpanded: Bool
 
-    private static let rowHeight: CGFloat = 28
     private static let rowSpacing: CGFloat = 6
-    private static let rowCount = 5
     private static let contentPadding: CGFloat = 16
-    /// Extra popover height while expanded; the root view grows by exactly this much.
-    static let expandedExtraHeight: CGFloat =
-        CGFloat(rowCount) * rowHeight + CGFloat(rowCount - 1) * rowSpacing + contentPadding
 
     var body: some View {
         VStack(spacing: 0) {
