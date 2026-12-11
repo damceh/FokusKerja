@@ -3,19 +3,7 @@ import XCTest
 
 @MainActor
 final class OvertimeScopeTests: XCTestCase {
-    private var suiteName = ""
-    private var defaults: UserDefaults!
-
-    override func setUp() {
-        suiteName = "fokuskerja.tests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
-    }
-
-    override func tearDown() {
-        defaults.removePersistentDomain(forName: suiteName)
-    }
-
-    private func makeEngine(clock: FakeClock, feedback: RecordingFeedback) -> TimerEngine {
+    private func makeEngine(clock: FakeClock, feedback: RecordingFeedback, defaults: UserDefaults) -> TimerEngine {
         var seeded = GamificationState(lastActiveDate: clock.now)
         seeded.totalXP = 100
         let store = DailyStore(defaults: defaults, now: { clock.now })
@@ -24,9 +12,11 @@ final class OvertimeScopeTests: XCTestCase {
     }
 
     func testShortBreakEndsAtZeroWithoutOvertimeOrDrain() {
+        let scratch = ScratchDefaults()
+        defer { scratch.cleanUp() }
         let clock = FakeClock(.now)
         let feedback = RecordingFeedback()
-        let engine = makeEngine(clock: clock, feedback: feedback)
+        let engine = makeEngine(clock: clock, feedback: feedback, defaults: scratch.defaults)
 
         engine.switchMode(to: .shortBreak)
         engine.start()
@@ -44,9 +34,11 @@ final class OvertimeScopeTests: XCTestCase {
     }
 
     func testCoffeeStillEntersOvertimeAndDrainsXP() {
+        let scratch = ScratchDefaults()
+        defer { scratch.cleanUp() }
         let clock = FakeClock(.now)
         let feedback = RecordingFeedback()
-        let engine = makeEngine(clock: clock, feedback: feedback)
+        let engine = makeEngine(clock: clock, feedback: feedback, defaults: scratch.defaults)
 
         engine.switchMode(to: .coffee)
         engine.start()
