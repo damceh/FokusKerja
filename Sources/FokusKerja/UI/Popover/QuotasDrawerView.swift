@@ -1,11 +1,14 @@
 import SwiftUI
 
 /// Expandable footer for session durations, the daily focus goal and the scrolling allowance.
+///
+/// The rows are always laid out; the drawer reveals them by animating their frame height, so the
+/// header never jumps and the glass edge travels with the spring.
 struct QuotasDrawerView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Binding var isExpanded: Bool
+    let isExpanded: Bool
+    let onToggle: () -> Void
 
-    private static let contentPadding: CGFloat = 16
+    @State private var rowsHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,11 +16,7 @@ struct QuotasDrawerView: View {
                 .fill(Graphite.hairline)
                 .frame(height: Graphite.hairlineWidth)
 
-            Button {
-                withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: reduceMotion)) {
-                    isExpanded.toggle()
-                }
-            } label: {
+            Button(action: onToggle) {
                 HStack(spacing: 6) {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 11, weight: .medium))
@@ -37,13 +36,17 @@ struct QuotasDrawerView: View {
             .accessibilityLabel("Quotas and durations")
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
-            if isExpanded {
-                QuotaRows()
-                    .padding(.horizontal, Graphite.popoverPadding + 2)
-                    .padding(.top, 2)
-                    .padding(.bottom, Self.contentPadding - 2)
-                    .transition(.opacity)
-            }
+            QuotaRows()
+                .padding(.horizontal, Graphite.popoverPadding + 2)
+                .padding(.top, 2)
+                .padding(.bottom, 14)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                .frame(height: isExpanded ? rowsHeight : 0, alignment: .top)
+                .clipped()
+                .opacity(isExpanded ? 1 : 0)
+                .disabled(!isExpanded)
+                .accessibilityHidden(!isExpanded)
         }
     }
 }

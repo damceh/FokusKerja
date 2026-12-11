@@ -7,6 +7,9 @@ import SwiftUI
 /// instead of scaling, so nothing travels across the screen and state changes read as fades.
 enum SpringCurves {
     static let stateChange = Animation.spring(response: 0.25, dampingFraction: 0.85)
+    /// Drawer reveal: slower than `stateChange` because it travels farther, and critically damped
+    /// so the glass never overshoots the window edge.
+    static let drawerReveal = Animation.spring(response: 0.3, dampingFraction: 1.0)
     static let ringTick = Animation.easeOut(duration: 0.25)
     static let pressFeedback = Animation.easeOut(duration: 0.10)
     static let hoverCrossfade = Animation.easeInOut(duration: 0.15)

@@ -1,13 +1,18 @@
 import SwiftUI
 
-/// 380pt-wide popover shell, at least 500pt tall. Height follows the content, so opening the
-/// quotas drawer grows the window downward and shows every row; the glass shape wraps the
-/// whole stack so the 20pt corners and hairline stay intact at any height.
+/// 380pt-wide popover shell, at least 500pt tall.
+///
+/// Opening the quotas drawer animates the glass taller with a spring while the window grows to
+/// its final height at once (it is transparent, so only the glass is visible). Closing keeps the
+/// window tall until the animation completes, then shrinks it. `onGeometryChange` only reports a
+/// view's final layout size, never the animated intermediate values, which is why the window
+/// height is tracked separately from the glass.
 struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawerExpanded = false
     @State private var contentHeight = PopoverRootView.minimumHeight
+    @State private var windowHeight = PopoverRootView.minimumHeight
 
     var isPillVisible = false
     var onTogglePill: (() -> Void)?
@@ -20,11 +25,7 @@ struct PopoverRootView: View {
                 HeaderTelemetryView(
                     isPillVisible: isPillVisible,
                     onTogglePill: onTogglePill,
-                    onOpenSettings: {
-                        withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: reduceMotion)) {
-                            isDrawerExpanded.toggle()
-                        }
-                    }
+                    onOpenSettings: toggleDrawer
                 )
                 HeroRingView()
                 TaskSlotView()
@@ -34,15 +35,28 @@ struct PopoverRootView: View {
 
             Spacer(minLength: 0)
 
-            QuotasDrawerView(isExpanded: $isDrawerExpanded)
+            QuotasDrawerView(isExpanded: isDrawerExpanded, onToggle: toggleDrawer)
         }
         .frame(width: Graphite.popoverSize.width)
         .frame(minHeight: Self.minimumHeight, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .graphiteGlass(isOvertime: engine.isOvertime)
-        .background(ClearWindowBackground(contentHeight: contentHeight))
+        // Pinned to the window height so the hosting view never centers the glass vertically.
+        .frame(height: windowHeight, alignment: .top)
+        .background(ClearWindowBackground(contentHeight: windowHeight))
         .preferredColorScheme(.dark)
-        .adaptiveAnimation(SpringCurves.stateChange, value: isDrawerExpanded)
+        .onChange(of: contentHeight) { _, newHeight in
+            if newHeight > windowHeight { windowHeight = newHeight }
+        }
+    }
+
+    private func toggleDrawer() {
+        let curve = SpringCurves.resolved(SpringCurves.drawerReveal, reduceMotion: reduceMotion)
+        withAnimation(curve, completionCriteria: .logicallyComplete) {
+            isDrawerExpanded.toggle()
+        } completion: {
+            windowHeight = contentHeight
+        }
     }
 }
