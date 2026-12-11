@@ -36,6 +36,7 @@ struct ModeCard: View {
                     Circle()
                         .fill(dotColor ?? .clear)
                         .frame(width: 6, height: 6)
+                        .adaptiveAnimation(SpringCurves.stateChange, value: dotColor)
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: 4) {

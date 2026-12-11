@@ -6,6 +6,8 @@ struct GraphiteProgressBar: View {
     let tint: Color
     let width: CGFloat
     let height: CGFloat
+    /// Set to `false` for values that change a little every tick (the daily goal bar).
+    var animated = true
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -15,7 +17,7 @@ struct GraphiteProgressBar: View {
                 .frame(width: width * min(1, max(0, progress)))
         }
         .frame(width: width, height: height)
-        .adaptiveAnimation(SpringCurves.ringTick, value: progress)
+        .adaptiveAnimation(SpringCurves.ringTick, value: animated ? progress : 0)
         .accessibilityHidden(true)
     }
 }

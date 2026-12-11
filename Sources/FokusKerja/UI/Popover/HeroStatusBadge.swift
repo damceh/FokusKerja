@@ -25,9 +25,11 @@ struct HeroStatusBadge: View {
                 .foregroundStyle(Graphite.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
+                .contentTransition(.opacity)
         }
         .frame(height: 14)
         .adaptiveAnimation(SpringCurves.stateChange, value: statusDot)
+        .adaptiveAnimation(SpringCurves.stateChange, value: statusText)
         .accessibilityHidden(true)
     }
 }

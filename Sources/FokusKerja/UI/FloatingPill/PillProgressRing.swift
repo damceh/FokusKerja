@@ -4,6 +4,9 @@ import SwiftUI
 struct PillProgressRing: View {
     let progress: Double
     let tint: Color
+    /// The ring animates only when a session starts or ends; per-tick progress updates are
+    /// far too small to see and would otherwise restart an animation four times a second.
+    let isSessionActive: Bool
 
     var body: some View {
         ZStack {
@@ -14,7 +17,7 @@ struct PillProgressRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: 16, height: 16)
-        .adaptiveAnimation(SpringCurves.ringTick, value: progress)
+        .adaptiveAnimation(SpringCurves.ringTick, value: isSessionActive)
         .accessibilityHidden(true)
     }
 }

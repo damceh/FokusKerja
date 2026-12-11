@@ -16,8 +16,10 @@ struct HeroTimerText: View {
             .opacity(engine.isPaused ? 0.55 : 1)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
+            .contentTransition(.numericText())
             .frame(width: 150, height: 48)
             .adaptiveAnimation(SpringCurves.stateChange, value: overtime)
+            .adaptiveAnimation(SpringCurves.stateChange, value: engine.activeMode)
             .accessibilityLabel(overtime ? "Overtime" : "Time remaining")
             .accessibilityValue(text)
     }

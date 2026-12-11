@@ -22,8 +22,9 @@ struct HeroRingView: View {
                 .stroke(accent, style: StrokeStyle(lineWidth: Self.strokeWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .opacity(engine.progress > 0 ? 1 : 0)
-                .adaptiveAnimation(SpringCurves.ringTick, value: engine.progress)
+                .adaptiveAnimation(SpringCurves.ringTick, value: engine.hasActiveSession)
                 .adaptiveAnimation(SpringCurves.stateChange, value: engine.isOvertime)
+                .adaptiveAnimation(SpringCurves.stateChange, value: engine.activeMode)
 
             VStack(spacing: 0) {
                 HeroStatusBadge()

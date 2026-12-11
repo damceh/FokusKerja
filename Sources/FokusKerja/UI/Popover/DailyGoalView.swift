@@ -21,7 +21,8 @@ struct DailyGoalView: View {
                 progress: goal > 0 ? Double(done) / Double(goal) : 0,
                 tint: Graphite.systemBlue,
                 width: Self.barWidth,
-                height: 3
+                height: 3,
+                animated: false
             )
         }
         .accessibilityElement(children: .ignore)
