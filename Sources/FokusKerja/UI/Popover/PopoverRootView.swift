@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// 380×500pt popover shell. Grows downward only while the quotas drawer is open.
+/// 380pt-wide popover shell, at least 500pt tall. Height follows the content, so opening the
+/// quotas drawer grows the window downward and shows every row; the glass shape wraps the
+/// whole stack so the 20pt corners and hairline stay intact at any height.
 struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
     @State private var isDrawerExpanded = false
+    @State private var contentHeight = PopoverRootView.minimumHeight
 
     var isPillVisible = false
     var onTogglePill: (() -> Void)?
 
-    private static let baseHeight: CGFloat = 500
+    private static let minimumHeight: CGFloat = 500
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,13 +33,12 @@ struct PopoverRootView: View {
 
             QuotasDrawerView(isExpanded: $isDrawerExpanded)
         }
-        .frame(
-            width: Graphite.popoverSize.width,
-            height: Self.baseHeight + (isDrawerExpanded ? QuotasDrawerView.expandedExtraHeight : 0),
-            alignment: .top
-        )
+        .frame(width: Graphite.popoverSize.width)
+        .frame(minHeight: Self.minimumHeight, alignment: .top)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .graphiteGlass(isOvertime: engine.isOvertime)
-        .background(ClearWindowBackground())
+        .background(ClearWindowBackground(contentHeight: contentHeight))
         .preferredColorScheme(.dark)
         .animation(SpringCurves.stateChange, value: isDrawerExpanded)
     }
