@@ -1,0 +1,96 @@
+import AppKit
+import UserNotifications
+import os
+
+enum FeedbackEvent {
+    case focusCompleted(xp: Int)
+    case overtimeStarted(TimerMode)
+}
+
+/// Plays a subtle system sound and posts a local notification, once per event.
+/// Notifications are skipped when permission is denied or the process is not an app bundle
+/// (e.g. a bare `swift run` binary, where `UNUserNotificationCenter` is unavailable).
+@MainActor
+final class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
+    private let logger = Logger(subsystem: "com.fokuskerja.macos", category: "feedback")
+    private let notificationsAvailable = Bundle.main.bundleURL.pathExtension == "app"
+
+    override init() {
+        super.init()
+        if notificationsAvailable {
+            UNUserNotificationCenter.current().delegate = self
+        }
+    }
+
+    /// Asks for notification permission the first time, so the prompt appears before it is needed.
+    func prepare() {
+        guard notificationsAvailable else { return }
+        Task { await requestAuthorizationIfUndetermined() }
+    }
+
+    func send(_ event: FeedbackEvent) {
+        NSSound(named: soundName(for: event))?.play()
+        guard notificationsAvailable else { return }
+        let content = makeContent(for: event)
+        Task { await deliver(content) }
+    }
+
+    // MARK: Content
+
+    private func soundName(for event: FeedbackEvent) -> NSSound.Name {
+        switch event {
+        case .focusCompleted: "Glass"
+        case .overtimeStarted: "Pop"
+        }
+    }
+
+    private func makeContent(for event: FeedbackEvent) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        switch event {
+        case .focusCompleted(let xp):
+            content.title = "Focus session complete"
+            content.body = xp > 0 ? "+\(xp) XP earned. Time for a break." : "Time for a break."
+        case .overtimeStarted(let mode):
+            content.title = mode == .scrolling ? "Scrolling allowance used up" : "\(mode.title) is over"
+            content.body = "Overtime is draining \(GamificationEngine.overtimeDrainPerMinute) XP per minute. Back to Focus?"
+        }
+        return content
+    }
+
+    // MARK: Delivery
+
+    private func requestAuthorizationIfUndetermined() async {
+        let center = UNUserNotificationCenter.current()
+        guard await center.notificationSettings().authorizationStatus == .notDetermined else { return }
+        do {
+            _ = try await center.requestAuthorization(options: [.alert])
+        } catch {
+            logger.error("Notification authorization failed: \(error.localizedDescription)")
+        }
+    }
+
+    private func deliver(_ content: UNMutableNotificationContent) async {
+        let center = UNUserNotificationCenter.current()
+        await requestAuthorizationIfUndetermined()
+        switch await center.notificationSettings().authorizationStatus {
+        case .authorized, .provisional:
+            break
+        default:
+            return
+        }
+        do {
+            try await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        } catch {
+            logger.error("Notification delivery failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Show banners even while the (menu bar) app is frontmost.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner])
+    }
+}
