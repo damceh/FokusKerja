@@ -1,18 +1,6 @@
 import XCTest
 @testable import FokusKerja
 
-private final class FakeClock {
-    var now: Date
-    init(_ now: Date) { self.now = now }
-}
-
-@MainActor
-private final class RecordingFeedback: FeedbackService {
-    private(set) var events: [FeedbackEvent] = []
-    override func prepare() {}
-    override func send(_ event: FeedbackEvent) { events.append(event) }
-}
-
 @MainActor
 final class OvertimeScopeTests: XCTestCase {
     private var suiteName = ""
