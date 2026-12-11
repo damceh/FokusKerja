@@ -10,6 +10,11 @@ let package = Package(
         .executableTarget(
             name: "FokusKerja",
             path: "Sources/FokusKerja"
+        ),
+        .testTarget(
+            name: "FokusKerjaTests",
+            dependencies: ["FokusKerja"],
+            path: "Tests/FokusKerjaTests"
         )
     ]
 )
