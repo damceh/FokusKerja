@@ -1,9 +1,9 @@
 # Repository Guidelines
 
 ## Project Overview
-FokusKerja: native macOS 14+ menu-bar focus timer. SwiftUI + AppKit, SwiftPM only (no `.xcodeproj`), zero third-party dependencies. Hybrid UI: menu-bar popover (`380×500 pt`) + non-activating floating pill (`224×48 pt`). Core loop: focus sessions → daily goal (default 4h) → XP/levels/streaks; non-focus modes (Short Break, Coffee, Scrolling) use **soft friction** (overtime count-up + XP drain, never a screen lock).
+FokusKerja: native macOS 14+ menu-bar focus timer. SwiftUI + AppKit, SwiftPM only (no `.xcodeproj`), zero third-party dependencies. Hybrid UI: menu-bar popover (`380×500 pt`) + non-activating floating pill (`224×48 pt`). Core loop: focus sessions → daily goal (default 4h) → XP/levels/streaks; Coffee and Scrolling use **soft friction** (overtime count-up + XP drain, never a screen lock); Short Break simply ends.
 
-> **Status:** scaffold. Only `Sources/FokusKerja/App/FokusKerjaApp.swift` exists (a placeholder `MenuBarExtra`). Everything under "Planned Architecture" is the target layout, not existing code — create files there, don't assume they exist. No tests exist yet.
+> **Status:** Stages 1–3 done (design system, models/engines/persistence, popover UI + app entry). Still planned: `Windowing/` and `UI/FloatingPill/` (floating pill, `AppDelegate`). Items marked *Planned* below do not exist yet.
 
 ## Architecture & Data Flow
 Planned (one-way data flow, `@Observable` engines injected via `@Environment`):
@@ -17,11 +17,11 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 ```
 
 ## Key Directories
-- `Sources/FokusKerja/App/` — `@main` entry, `AppDelegate` (panel lifecycle, notifications). *Exists: entry only.*
-- `Core/Models|Engine|Persistence/` — `TimerMode`, `SessionState`, `GamificationState`; `TimerEngine`, `GamificationEngine`, `FeedbackService`; `DailyStore`. *Planned.*
+- `Sources/FokusKerja/App/` — `@main` entry (`FokusKerjaApp`), `MenuBarLabelView` (live countdown). `AppDelegate` *Planned.*
+- `Core/Models|Engine|Persistence/` — `TimerMode`, `SessionState`, `GamificationState`; `TimerEngine`, `GamificationEngine`, `FeedbackService`; `DailyStore`.
 - `Windowing/` — `FloatingPillPanel`, `FloatingPanelController`. *Planned.*
-- `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `SpringCurves`. *Planned.*
-- `UI/Popover/`, `UI/FloatingPill/` — views per `DESIGN.md` component list. *Planned.*
+- `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `GraphiteProgressBar`, `SpringCurves`.
+- `UI/Popover/` (+ `UI/Shared/TimeFormatting`) — popover views. `UI/FloatingPill/` *Planned.*
 - `scripts/run.sh` — build + bundle + launch. `dist/`, `.build/` are git-ignored outputs.
 
 ## Development Commands
@@ -29,15 +29,16 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 swift build          # type-check/compile (debug → .build/debug/FokusKerja)
 ./scripts/run.sh     # swift build, assemble dist/FokusKerja.app, copy Info.plist,
                      # ad-hoc codesign, pkill old instance, open app
-swift test           # no test target yet; add Tests/FokusKerjaTests + .testTarget in Package.swift first
+swift test           # XCTest target Tests/FokusKerjaTests (engine edge cases)
 ```
 No linter/formatter configured. After any code change you MUST run `swift build` and fix all warnings/errors.
 
 ## Code Conventions & Common Patterns
 - **State:** `@Observable` (Observation framework), not `ObservableObject`/`@Published`. Inject with `@Environment`.
 - **Timer accuracy (MUST):** store `sessionStartDate`/`targetEndDate`; derive remaining seconds from `Date.now`. Never rely on decrementing an `Int` tick (sleep/throttle drift).
-- **Overtime:** at `00:00` of break/allowance → `.overtime`: sound + notification once, count up (`+00:01`), set `hasOvertimeToday = true`, drain 15 XP/min, until `Back to Focus` / `Snooze 5m`.
-- **Gamification invariants:** 10 XP/focus-min × `cleanMultiplier = min(1.5, 1 + 0.1·streakDays)` (1.0 once overtime today); stop before 80% of planned → 0 XP; level cost `500·level`; XP drain floors at current level start (never de-level); overtime never resets streak; streak +1 once/day on reaching goal.
+- **Overtime:** only `Coffee` and `Scrolling` (`TimerMode.entersOvertime`) enter `.overtime` at `00:00`: sound + notification once, count up (`+00:01`), `isCleanDay = false`, drain 15 XP/min, until `Back to Focus` / `Snooze 5m`. `Short Break` just stops at `00:00` with completion feedback (no overtime, no drain).
+- **Gamification invariants:** 10 XP/focus-min × `cleanMultiplier = 1 + min(0.1·streakDays, 0.5)` (1.0 once overtime today); stop before 80% of planned → 0 XP; level cost `500·level`; XP drain floors at current level start (never de-level); overtime never resets streak; streak +1 once/day on reaching goal; streak resets to 0 when more than one calendar day passes since the goal was last reached (`DailyStore.applyingDailyReset`).
+- **Views:** read `TimerEngine` via `@Environment(TimerEngine.self)`; bind with `@Bindable`. Fixed-height slots inside the hero ring (46pt controls, 18pt XP delta) so state changes never shift layout.
 - **Floating pill:** `NSPanel` subclass, `styleMask [.borderless, .nonactivatingPanel]`, `level .floating`, `becomesKeyOnlyIfNeeded = true`, `collectionBehavior [.canJoinAllSpaces, .fullScreenAuxiliary]`, clear/non-opaque. Buttons must never steal focus.
 - **Menu bar:** `MenuBarExtra` with `.menuBarExtraStyle(.window)`; live `.monospacedDigit()` countdown next to a monochrome template icon. `LSUIElement = true` in `Info.plist`.
 - **UI (read `DESIGN.md` before any view):** concentric radii (20pt outer, 12pt padding, 8pt inner); `.monospacedDigit()` on every numeric readout; SF Pro via `Font.system`; no `GroupBox`/raw `Form`, no Material colors, no inner drop shadows; interruptible springs (`response 0.25, damping 0.85`), press scale 0.97; zero layout shift (fixed-height slots, `lineLimit(1)` + `minimumScaleFactor(0.75)` on long timers); force `.preferredColorScheme(.dark)` on glass.
@@ -53,5 +54,5 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 - Bundle/sign via `scripts/run.sh` (ad-hoc `codesign --sign -`); the app must run as a bundle, not bare binary, for notifications/`LSUIElement`.
 
 ## Testing & QA
-- No tests or CI yet. Prefer `swift test` with XCTest/Swift Testing once a test target is added; engines (`TimerEngine`, `GamificationEngine`) should take an injectable clock (`() -> Date`) so wall-clock, overtime, 80% threshold, level-floor and streak rules are testable without sleeping.
+- Tests live in `Tests/FokusKerjaTests` (XCTest). Engines take an injectable clock (`() -> Date`); `FeedbackService` is subclassable so tests record events instead of playing sounds. Run `swift test` after engine changes; UI is verified by launching `./scripts/run.sh`.
 - UI verification: launch via `./scripts/run.sh` and check the menu-bar popover and pill visually against `DESIGN.md`.
