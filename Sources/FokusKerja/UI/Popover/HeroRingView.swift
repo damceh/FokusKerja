@@ -23,8 +23,8 @@ struct HeroRingView: View {
                 .stroke(accent, style: StrokeStyle(lineWidth: Self.strokeWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .opacity(engine.progress > 0 ? 1 : 0)
-                .animation(SpringCurves.ringTick, value: engine.progress)
-                .animation(SpringCurves.stateChange, value: engine.isOvertime)
+                .adaptiveAnimation(SpringCurves.ringTick, value: engine.progress)
+                .adaptiveAnimation(SpringCurves.stateChange, value: engine.isOvertime)
 
             VStack(spacing: 0) {
                 statusBadge
@@ -64,7 +64,7 @@ struct HeroRingView: View {
                 .minimumScaleFactor(0.75)
         }
         .frame(height: 14)
-        .animation(SpringCurves.stateChange, value: statusDot)
+        .adaptiveAnimation(SpringCurves.stateChange, value: statusDot)
         .accessibilityHidden(true)
     }
 
@@ -83,7 +83,7 @@ struct HeroRingView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(width: 150, height: 48)
-            .animation(SpringCurves.stateChange, value: overtime)
+            .adaptiveAnimation(SpringCurves.stateChange, value: overtime)
             .accessibilityLabel(overtime ? "Overtime" : "Time remaining")
             .accessibilityValue(text)
     }
@@ -101,8 +101,8 @@ struct HeroRingView: View {
             }
         }
         .frame(height: 18)
-        .animation(SpringCurves.stateChange, value: engine.recentXPDelta)
-        .animation(SpringCurves.stateChange, value: engine.isOvertime)
+        .adaptiveAnimation(SpringCurves.stateChange, value: engine.recentXPDelta)
+        .adaptiveAnimation(SpringCurves.stateChange, value: engine.isOvertime)
     }
 
     private var overtimeDeltaText: String {
@@ -132,7 +132,7 @@ struct HeroRingView: View {
             }
         }
         .frame(height: Self.controlsHeight, alignment: .top)
-        .animation(SpringCurves.stateChange, value: engine.isOvertime)
+        .adaptiveAnimation(SpringCurves.stateChange, value: engine.isOvertime)
     }
 
     private var standardControls: some View {
@@ -194,8 +194,7 @@ private struct HeroPillButtonStyle: ButtonStyle {
             .background(Capsule().fill(Graphite.pillControl))
             .contentShape(Capsule())
             .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? SpringCurves.pressScale : 1)
-            .animation(SpringCurves.pressFeedback, value: configuration.isPressed)
+            .pressFeedback(isPressed: configuration.isPressed)
     }
 }
 

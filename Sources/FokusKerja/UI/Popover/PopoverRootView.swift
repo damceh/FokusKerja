@@ -5,6 +5,7 @@ import SwiftUI
 /// whole stack so the 20pt corners and hairline stay intact at any height.
 struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawerExpanded = false
     @State private var contentHeight = PopoverRootView.minimumHeight
 
@@ -20,7 +21,9 @@ struct PopoverRootView: View {
                     isPillVisible: isPillVisible,
                     onTogglePill: onTogglePill,
                     onOpenSettings: {
-                        withAnimation(SpringCurves.stateChange) { isDrawerExpanded.toggle() }
+                        withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: reduceMotion)) {
+                            isDrawerExpanded.toggle()
+                        }
                     }
                 )
                 HeroRingView()
@@ -40,6 +43,6 @@ struct PopoverRootView: View {
         .graphiteGlass(isOvertime: engine.isOvertime)
         .background(ClearWindowBackground(contentHeight: contentHeight))
         .preferredColorScheme(.dark)
-        .animation(SpringCurves.stateChange, value: isDrawerExpanded)
+        .adaptiveAnimation(SpringCurves.stateChange, value: isDrawerExpanded)
     }
 }

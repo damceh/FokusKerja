@@ -49,7 +49,7 @@ struct GraphiteGlassModifier: ViewModifier {
                     )
             }
             .clipShape(shape)
-            .animation(SpringCurves.stateChange, value: isOvertime)
+            .adaptiveAnimation(SpringCurves.stateChange, value: isOvertime)
     }
 }
 

@@ -15,7 +15,7 @@ struct GraphiteProgressBar: View {
                 .frame(width: width * min(1, max(0, progress)))
         }
         .frame(width: width, height: height)
-        .animation(SpringCurves.ringTick, value: progress)
+        .adaptiveAnimation(SpringCurves.ringTick, value: progress)
         .accessibilityHidden(true)
     }
 }

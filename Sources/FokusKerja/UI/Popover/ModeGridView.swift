@@ -82,8 +82,8 @@ private struct ModeCard: View {
         }
         .buttonStyle(.tactilePress)
         .onHover { isHovering = $0 }
-        .animation(SpringCurves.hoverCrossfade, value: isHovering)
-        .animation(SpringCurves.stateChange, value: isSelected)
+        .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isHovering)
+        .adaptiveAnimation(SpringCurves.stateChange, value: isSelected)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

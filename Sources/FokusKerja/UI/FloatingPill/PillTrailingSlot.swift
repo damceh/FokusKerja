@@ -25,6 +25,6 @@ struct PillTrailingSlot: View {
             }
         }
         .frame(width: Self.width, height: 24, alignment: .trailing)
-        .animation(SpringCurves.hoverCrossfade, value: isHovering)
+        .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isHovering)
     }
 }

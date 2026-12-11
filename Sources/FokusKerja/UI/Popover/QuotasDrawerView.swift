@@ -3,6 +3,7 @@ import SwiftUI
 /// Expandable footer for session durations, the daily focus goal and the scrolling allowance.
 struct QuotasDrawerView: View {
     @Environment(TimerEngine.self) private var engine
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var isExpanded: Bool
 
     private static let rowSpacing: CGFloat = 6
@@ -15,7 +16,9 @@ struct QuotasDrawerView: View {
                 .frame(height: Graphite.hairlineWidth)
 
             Button {
-                withAnimation(SpringCurves.stateChange) { isExpanded.toggle() }
+                withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: reduceMotion)) {
+                    isExpanded.toggle()
+                }
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "slider.horizontal.3")

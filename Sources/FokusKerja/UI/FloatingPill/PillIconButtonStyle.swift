@@ -12,7 +12,6 @@ struct PillIconButtonStyle: ButtonStyle {
             .background(Circle().fill(Graphite.pillControl))
             .contentShape(Circle())
             .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? SpringCurves.pressScale : 1)
-            .animation(SpringCurves.pressFeedback, value: configuration.isPressed)
+            .pressFeedback(isPressed: configuration.isPressed)
     }
 }

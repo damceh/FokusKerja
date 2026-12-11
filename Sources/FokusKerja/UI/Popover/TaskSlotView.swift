@@ -39,7 +39,7 @@ struct TaskSlotView: View {
                 .strokeBorder(isFocused ? Graphite.systemBlue.opacity(0.6) : Graphite.hairline,
                               lineWidth: isFocused ? 1 : Graphite.hairlineWidth)
         )
-        .animation(SpringCurves.hoverCrossfade, value: isFocused)
+        .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isFocused)
         .onChange(of: isFocused) { _, focused in
             if !focused { engine.commitCurrentTask() }
         }

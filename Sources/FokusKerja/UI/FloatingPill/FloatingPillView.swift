@@ -17,7 +17,7 @@ struct FloatingPillView: View {
             Circle()
                 .fill(pill.dotColor(isRunning: engine.isRunning))
                 .frame(width: 6, height: 6)
-                .animation(SpringCurves.stateChange, value: pill.isOvertime)
+                .adaptiveAnimation(SpringCurves.stateChange, value: pill.isOvertime)
                 .accessibilityHidden(true)
             PillTextStack(pill: pill)
             Spacer(minLength: 0)

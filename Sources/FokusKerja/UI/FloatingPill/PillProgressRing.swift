@@ -14,7 +14,7 @@ struct PillProgressRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: 16, height: 16)
-        .animation(SpringCurves.ringTick, value: progress)
+        .adaptiveAnimation(SpringCurves.ringTick, value: progress)
         .accessibilityHidden(true)
     }
 }

@@ -108,7 +108,7 @@ struct HeaderTelemetryView: View {
             .background(
                 Capsule().fill(clean ? Graphite.systemGreen.opacity(0.12) : Color.white.opacity(0.05))
             )
-            .animation(SpringCurves.stateChange, value: clean)
+            .adaptiveAnimation(SpringCurves.stateChange, value: clean)
             .accessibilityLabel(clean ? "Multiplier \(TimeFormat.multiplier(g.streakMultiplier))" : "Multiplier lost today")
     }
 }
@@ -139,7 +139,7 @@ private struct HeaderIconButton: View {
         .disabled(action == nil)
         .opacity(action == nil ? 0.4 : 1)
         .onHover { isHovering = $0 }
-        .animation(SpringCurves.hoverCrossfade, value: isHovering)
+        .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isHovering)
         .accessibilityLabel(label)
         .help(label)
     }
