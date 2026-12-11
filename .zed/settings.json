@@ -1,0 +1,14 @@
+{
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/.build",
+    "**/dist",
+    "**/.DS_Store"
+  ],
+  "languages": {
+    "Swift": {
+      "tab_size": 4,
+      "hard_tabs": false
+    }
+  }
+}

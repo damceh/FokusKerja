@@ -1,0 +1,215 @@
+## name: "FokusKerja — macOS Graphite Utility"
+description: "High-craft native macOS dark graphite frosted glass utility design system inspired by Apple Control Center, Raycast, and Things 3."
+
+## Overview
+
+A restrained, precision-engineered dark mode utility system modeled after native macOS Control Center, Raycast, and Things 3. The interface relies on true neutral dark graphite frosted glass, crisp `0.5pt` perimeter hairlines, `1pt` top-edge specular highlights, and strict concentric corner geometry rather than heavy drop shadows or saturated gradients.
+
+**Design Engineering & Anti-Slop Mandate:**
+
+* **Do** use true neutral dark graphite (`#1E1E20` at 78% opacity paired with macOS `.ultraThinMaterial`).
+
+* **Do** enforce strict concentric geometry: `12pt` outer padding paired with `20pt` outer radius and `8pt` inner card/input radius (`innerRadius = outerRadius - padding`).
+
+* **Do** apply `.monospacedDigit()` (`tabular-nums`) on all timers, XP counters, streak counts, and daily quotas.
+
+* **Don't** use Material Design 3 color tokens, purple-tinted dark backgrounds (`#13131B`), colorful pastel cards, heavy outer neon glows, or drop shadows on inner elements.
+
+* **Don't** substitute web fonts (`Inter`, `JetBrains Mono`) in SwiftUI—use native Apple **SF Pro** (`Font.system(...)`).
+
+## Colors
+
+Neutral dark graphite surfaces paired with crisp off-white typography and authentic macOS system accents used strictly for `6pt` status dots, `2.5pt` progress strokes, `1pt` active borders, and `8%–14%` translucent active tints.
+
+```
+colors:
+  # Neutral Graphite Surfaces
+  surface-canvas: "#0E0E10"
+  surface-popover: "#1E1E20"          # Rendered at 0.78 opacity over .ultraThinMaterial
+  surface-recessed: "#121214"         # Task input slot (rgba(0, 0, 0, 0.24))
+  surface-card: "#28282B"             # Neutral mode tile (rgba(255, 255, 255, 0.035))
+  surface-card-hover: "#323236"       # Hover mode tile (rgba(255, 255, 255, 0.055))
+  surface-pill-control: "#36363A"     # Tactile button pill (rgba(255, 255, 255, 0.09))
+
+  # Typography Hierarchy
+  text-primary: "#F5F5F7"
+  text-secondary: "#E5E5EA"
+  text-tertiary: "#AEAEB2"
+  text-muted: "#8E8E93"
+
+  # Semantic Mode & Gamification Accents (macOS System Colors)
+  system-blue: "#0A84FF"              # Focus mode, daily goal bar & XP bar
+  system-green: "#30D158"             # Short Break, clean multiplier & +XP delta
+  system-orange: "#FF9F0A"            # Coffee Time & Streak flame icon
+  system-pink: "#FF375F"              # Scrolling mode (within daily allowance)
+  system-red: "#FF453A"               # Overtime / Quota Exceeded & -15 XP/m drain
+
+  # Specular & Hairline Strokes
+  hairline-border: "rgba(255, 255, 255, 0.08)"      # 0.5pt perimeter & section dividers
+  specular-top-edge: "rgba(255, 255, 255, 0.16)"    # 1pt top-edge glass highlight
+  overtime-rim-border: "rgba(255, 69, 58, 0.45)"    # 1pt perimeter border in overtime
+  overtime-top-wash: "rgba(255, 69, 58, 0.07)"      # Subtle top gradient wash in overtime
+
+```
+
+## Typography
+
+Rendered natively using Apple **SF Pro** (`Font.system(size:weight:design:.default)`) and SF Symbols (`1.5pt` stroke weight), enforcing `.monospacedDigit()` on every numeric readout so digits never jitter horizontally while ticking.
+
+```
+typography:
+  display-timer:
+    fontFamily: "SF Pro Display"
+    fontSize: 44pt
+    fontWeight: .regular (400)
+    lineHeight: 48pt
+    letterSpacing: -0.03em
+    numerals: monospacedDigit
+  pill-timer:
+    fontFamily: "SF Pro Text"
+    fontSize: 15pt
+    fontWeight: .medium (500)
+    lineHeight: 18pt
+    letterSpacing: -0.02em
+    numerals: monospacedDigit
+  label-md:
+    fontFamily: "SF Pro Text"
+    fontSize: 12pt
+    fontWeight: .medium (500)
+    lineHeight: 16pt
+    letterSpacing: -0.01em
+  label-sm:
+    fontFamily: "SF Pro Text"
+    fontSize: 11pt
+    fontWeight: .medium (500)
+    lineHeight: 14pt
+    letterSpacing: 0pt
+    numerals: monospacedDigit
+  status-micro:
+    fontFamily: "SF Pro Text"
+    fontSize: 10pt
+    fontWeight: .semibold (600)
+    lineHeight: 12pt
+    letterSpacing: +0.08em
+    numerals: monospacedDigit
+
+```
+
+## Layout, Concentric Geometry & Form Factors
+
+### 1. Menu Bar Popover (`380 × 500 pt`)
+
+* **Shell Geometry:** `380 pt` width × `500 pt` height (expands smoothly downward only when the `Quotas & Durations` footer drawer is opened).
+
+* **Concentric Curvature:** `20 pt` outer radius (`RoundedRectangle(cornerRadius: 20, style: .continuous)`) minus `12 pt` outer padding yields an exact `8 pt` corner radius on all inner mode cards and recessed inputs.
+
+* **Vertical Rhythm:** `12 pt` spacing between the 5 stacked sections; `8 pt` gutter inside the 2×2 mode selector grid.
+
+### 2. Compact Floating Pill (`224 × 48 pt`)
+
+* **Shell Geometry:** `224 pt` width × `48 pt` height, `Capsule(style: .continuous)` (`24 pt` radius).
+
+* **Zero-Layout-Shift Hover Rule:** The left/center text stack next to the `6 pt` status dot is **locked to 2 lines in all states** (`15 pt` timer on top; `10 pt` mode/multiplier/XP sub-label on bottom). On pointer hover, only the right slot crossfades (`150ms`) between the `16 pt` mini progress ring and the three `24 × 24 pt` quick-action buttons (`Pause`, `Stop`, `Expand`)—never shifting the timer numerals.
+
+```
+spacing:
+  gap-xs: 4pt
+  gap-sm: 8pt
+  gap-md: 12pt
+  gap-lg: 16pt
+  popover-pad: 12pt
+
+rounded:
+  inner: 8pt
+  popover: 20pt
+  pill: 24pt
+  full: 9999pt
+
+```
+
+## Elevation & Depth
+
+Depth is achieved exclusively through translucent dark graphite frosted glass (`rgba(30, 30, 32, 0.78)` over `.ultraThinMaterial`), a `1pt` top-edge specular highlight (`rgba(255, 255, 255, 0.16)`), and `0.5pt` perimeter hairline borders (`rgba(255, 255, 255, 0.08)`). Inner cards, inputs, and progress rings carry **zero drop shadows** and **zero blur glow**.
+
+## Gamification & Overtime Visual Specifications
+
+Gamification telemetry sits cleanly inside the `380 × 500 pt` budget without adding modals or extra rows:
+
+1. **Top Header Telemetry (2 Micro-Rows, Center-Right):**
+
+   * **Left:** `Daily Goal` + tabular `2h 15m / 4h` above a `136 × 3 pt` `#0A84FF` progress track.
+
+   * **Center-Right (left of PiP & Settings icons):**
+
+     * **Micro-Row 1:** `10 pt` `#FF9F0A` flame icon + `7d` streak + multiplier capsule (`1.3×` in `#30D158` on `12%` green tint; becomes `line-through` `#8E8E93` on `5%` white fill when voided by overtime).
+
+     * **Micro-Row 2:** `Lv.4` (`10 pt` `#AEAEB2`) + `64 × 2 pt` micro XP bar (`#0A84FF` fill, shifting to `#FF453A` during XP drain).
+
+2. **Inline Hero Ring Delta Slot (`18 pt` fixed height):**
+
+   * Reserved inside the `196 pt` hero ring between the timer digits and control buttons so badges appear/disappear with **zero layout shift**:
+
+     * **Session Complete (`>= 80%` duration):** Displays `+325 XP` green capsule (`#30D158`) for `3.0s`.
+
+     * **Overtime Active:** Displays `-15 XP/m` crimson capsule (`#FF453A`) counting live drain above `Back to Focus` CTA and `Snooze 5m` text button.
+
+## Motion & Micro-Interaction (SwiftUI Springs)
+
+Animations follow Apple Design Engineering principles: **interruptible springs**, **tactile press scale**, and **zero idle loops**.
+
+```
+motion:
+  state-change:
+    type: interruptible-spring
+    response: 0.25
+    dampingFraction: 0.85
+  press-feedback:
+    scale: 0.97
+    duration: 0.10s
+  ring-tick:
+    type: easeOut
+    duration: 0.25s
+
+```
+
+## Break-UI & Edge Case Guardrails
+
+1. **Long Overtime (`> 60m`):** `+1:04:32` (7 chars) inside the `188 pt` overtime ring applies `.lineLimit(1)` and `.minimumScaleFactor(0.75)` so numerals never collide with the `2.5 pt` stroke.
+
+2. **Long Task Title (`80+ chars`):** Single-line `TextField` inside the `34 pt` recessed slot scrolls horizontally without expanding vertical height.
+
+3. **Light vs. Dark Desktop Wallpaper:** Enforces `.preferredColorScheme(.dark)` on the glass material with `0.5 pt` hairline contrast rims so text remains razor-sharp over bright wallpapers.
+
+4. **Zero Quota Left (`0m left`):** Selecting `Scrolling` when daily allowance is `0m` immediately triggers `.overtime` soft-friction state.
+
+## SwiftUI Component Architecture
+
+Canonical components under `Sources/FokusKerja/`:
+
+* **DesignSystem:**
+
+  * `GraphiteTokens.swift` — Color palette, concentric radii (`20pt` / `8pt`), and typography helpers.
+
+  * `GraphiteGlassModifier.swift` — `.ultraThinMaterial` + `1pt` top specular highlight + normal/overtime rim border.
+
+  * `SpringCurves.swift` — Interruptible spring presets and tactile `0.97` scale `ButtonStyle`.
+
+* **Popover (`380 × 500 pt`):**
+
+  * `PopoverRootView.swift` — Main container switching seamlessly between normal and `.overtime` crimson rim.
+
+  * `HeaderTelemetryView.swift` — `Daily Goal` progress bar + `7d`, `1.3×`, `Lv.4`, and `64 × 2 pt` XP bar.
+
+  * `HeroRingView.swift` — `196 pt` progress ring, `44 pt` `monospacedDigit()` timer, and `18 pt` inline XP delta slot.
+
+  * `TaskSlotView.swift` — `34 pt` recessed task input field (`8 pt` radius).
+
+  * `ModeGridView.swift` — 2×2 mode cards (`Focus`, `Short Break`, `Coffee Time`, `Scrolling` + `18m left` badge).
+
+  * `QuotasDrawerView.swift` — Expandable footer drawer for adjusting session durations and daily allowances.
+
+* **Floating Pill (`224 × 48 pt`):**
+
+  * `FloatingPillView.swift` — Non-activating `NSPanel` capsule with locked 2-line timer/XP readout.
+
+  * `PillHoverControls.swift` — Crossfades right slot between `16 pt` mini ring and `Pause` / `Stop` / `Expand` buttons.
