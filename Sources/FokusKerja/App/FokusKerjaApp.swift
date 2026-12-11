@@ -2,23 +2,14 @@ import SwiftUI
 
 @main
 struct FokusKerjaApp: App {
+    @State private var engine = TimerEngine()
+
     var body: some Scene {
         MenuBarExtra {
-            VStack(spacing: 12) {
-                Text("FokusKerja")
-                    .font(.headline)
-                Text("Ready for Claude Code / Antigravity")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Divider()
-                Button("Quit") {
-                    NSApplication.shared.terminate(nil)
-                }
-            }
-            .padding(12)
-            .frame(width: 240)
+            PopoverRootView()
+                .environment(engine)
         } label: {
-            Label("FokusKerja", systemImage: "timer")
+            MenuBarLabelView(engine: engine)
         }
         .menuBarExtraStyle(.window)
     }
