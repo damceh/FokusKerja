@@ -3,7 +3,7 @@
 ## Project Overview
 FokusKerja: native macOS 14+ menu-bar focus timer. SwiftUI + AppKit, SwiftPM only (no `.xcodeproj`), zero third-party dependencies. Hybrid UI: menu-bar popover (`380×500 pt`) + non-activating floating pill (`224×48 pt`). Core loop: focus sessions → daily goal (default 4h) → XP/levels/streaks; Coffee and Scrolling use **soft friction** (overtime count-up + XP drain, never a screen lock); Short Break simply ends.
 
-> **Status:** Stages 1–3 done (design system, models/engines/persistence, popover UI + app entry). Still planned: `Windowing/` and `UI/FloatingPill/` (floating pill, `AppDelegate`). Items marked *Planned* below do not exist yet.
+> **Status:** Stages 1–4 done (design system, models/engines/persistence, popover UI, floating pill + `AppDelegate`).
 
 ## Architecture & Data Flow
 Planned (one-way data flow, `@Observable` engines injected via `@Environment`):
@@ -17,11 +17,11 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 ```
 
 ## Key Directories
-- `Sources/FokusKerja/App/` — `@main` entry (`FokusKerjaApp`), `MenuBarLabelView` (live countdown). `AppDelegate` *Planned.*
+- `Sources/FokusKerja/App/` — `@main` entry (`FokusKerjaApp`), `AppDelegate` (owns `TimerEngine`, `FeedbackService`, `FloatingPanelController`; requests notification permission at launch), `MenuBarLabelView` (live countdown).
 - `Core/Models|Engine|Persistence/` — `TimerMode`, `SessionState`, `GamificationState`; `TimerEngine`, `GamificationEngine`, `FeedbackService`; `DailyStore`.
-- `Windowing/` — `FloatingPillPanel`, `FloatingPanelController`. *Planned.*
+- `Windowing/` — `FloatingPillPanel`, `FloatingPanelController` (visibility, drag, saved origin), `PopoverPresenter` (re-opens the popover on Expand).
 - `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `GraphiteProgressBar`, `SpringCurves`.
-- `UI/Popover/` (+ `UI/Shared/TimeFormatting`) — popover views. `UI/FloatingPill/` *Planned.*
+- `UI/Popover/` (+ `UI/Shared/TimeFormatting`) — popover views. `UI/FloatingPill/` — pill views; `PillPresentation` is the testable model of what the pill shows.
 - `scripts/run.sh` — build + bundle + launch. `dist/`, `.build/` are git-ignored outputs.
 
 ## Development Commands
@@ -29,7 +29,7 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 swift build          # type-check/compile (debug → .build/debug/FokusKerja)
 ./scripts/run.sh     # swift build, assemble dist/FokusKerja.app, copy Info.plist,
                      # ad-hoc codesign, pkill old instance, open app
-swift test           # XCTest target Tests/FokusKerjaTests (engine edge cases)
+swift test           # XCTest (engine edge cases) + Swift Testing (pill, controller)
 ```
 No linter/formatter configured. After any code change you MUST run `swift build` and fix all warnings/errors.
 
@@ -39,7 +39,7 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 - **Overtime:** only `Coffee` and `Scrolling` (`TimerMode.entersOvertime`) enter `.overtime` at `00:00`: sound + notification once, count up (`+00:01`), `isCleanDay = false`, drain 15 XP/min, until `Back to Focus` / `Snooze 5m`. `Short Break` just stops at `00:00` with completion feedback (no overtime, no drain).
 - **Gamification invariants:** 10 XP/focus-min × `cleanMultiplier = 1 + min(0.1·streakDays, 0.5)` (1.0 once overtime today); stop before 80% of planned → 0 XP; level cost `500·level`; XP drain floors at current level start (never de-level); overtime never resets streak; streak +1 once/day on reaching goal; streak resets to 0 when more than one calendar day passes since the goal was last reached (`DailyStore.applyingDailyReset`).
 - **Views:** read `TimerEngine` via `@Environment(TimerEngine.self)`; bind with `@Bindable`. Fixed-height slots inside the hero ring (46pt controls, 18pt XP delta) so state changes never shift layout.
-- **Floating pill:** `NSPanel` subclass, `styleMask [.borderless, .nonactivatingPanel]`, `level .floating`, `becomesKeyOnlyIfNeeded = true`, `collectionBehavior [.canJoinAllSpaces, .fullScreenAuxiliary]`, clear/non-opaque. Buttons must never steal focus.
+- **Floating pill:** `NSPanel` subclass, `styleMask [.borderless, .nonactivatingPanel, .fullSizeContentView]`, `level .floating`, `becomesKeyOnlyIfNeeded = true`, `hidesOnDeactivate = false`, `collectionBehavior [.canJoinAllSpaces, .fullScreenAuxiliary]`, clear/non-opaque. Buttons must never steal focus. `NSHostingView` does not start background window drags, so the pill moves itself via a SwiftUI `DragGesture` (`FloatingPanelController.continueDrag`). `MenuBarExtra` has no present API and its status button ignores programmatic clicks, so `PopoverPresenter` orders the `MenuBarExtraWindow` front itself.
 - **Menu bar:** `MenuBarExtra` with `.menuBarExtraStyle(.window)`; live `.monospacedDigit()` countdown next to a monochrome template icon. `LSUIElement = true` in `Info.plist`.
 - **UI (read `DESIGN.md` before any view):** concentric radii (20pt outer, 12pt padding, 8pt inner); `.monospacedDigit()` on every numeric readout; SF Pro via `Font.system`; no `GroupBox`/raw `Form`, no Material colors, no inner drop shadows; interruptible springs (`response 0.25, damping 0.85`), press scale 0.97; zero layout shift (fixed-height slots, `lineLimit(1)` + `minimumScaleFactor(0.75)` on long timers); force `.preferredColorScheme(.dark)` on glass.
 
@@ -54,5 +54,5 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 - Bundle/sign via `scripts/run.sh` (ad-hoc `codesign --sign -`); the app must run as a bundle, not bare binary, for notifications/`LSUIElement`.
 
 ## Testing & QA
-- Tests live in `Tests/FokusKerjaTests` (XCTest). Engines take an injectable clock (`() -> Date`); `FeedbackService` is subclassable so tests record events instead of playing sounds. Run `swift test` after engine changes; UI is verified by launching `./scripts/run.sh`.
+- Tests live in `Tests/FokusKerjaTests`. Existing XCTest files stay; new tests use Swift Testing (`@Test`, `#expect`). Engines take an injectable clock (`() -> Date`) and tests call `engine.tick()` after advancing it instead of sleeping; `FeedbackService` is subclassable so tests record events (`TestSupport.swift`). Run `swift test` after engine changes; UI is verified by launching `./scripts/run.sh`.
 - UI verification: launch via `./scripts/run.sh` and check the menu-bar popover and pill visually against `DESIGN.md`.
