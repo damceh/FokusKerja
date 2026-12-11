@@ -44,7 +44,12 @@ struct ModeCard: View {
                         .foregroundStyle(Graphite.textMuted)
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    if mode == .scrolling { quotaBadge }
+                    if mode == .scrolling {
+                        ScrollingQuotaBadge(
+                            text: scrollingMinutesLeft,
+                            isExhausted: engine.session.scrollingRemainingSeconds <= 0
+                        )
+                    }
                 }
                 .frame(height: 16)
             }
@@ -75,18 +80,6 @@ struct ModeCard: View {
             return "\(TimeFormat.minutes(engine.session.scrollingAllowanceSeconds))/day"
         }
         return TimeFormat.minutes(engine.session.duration(for: mode))
-    }
-
-    private var quotaBadge: some View {
-        let exhausted = engine.session.scrollingRemainingSeconds <= 0
-        let tint = exhausted ? Graphite.systemRed : Graphite.systemPink
-        return Text(scrollingMinutesLeft)
-            .font(.system(size: 10, weight: .semibold).monospacedDigit())
-            .foregroundStyle(tint)
-            .lineLimit(1)
-            .padding(.horizontal, 6)
-            .frame(height: 16)
-            .background(Capsule().fill(tint.opacity(0.12)))
     }
 
     private var accessibilityText: String {

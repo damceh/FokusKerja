@@ -7,23 +7,12 @@ struct PillHoverControls: View {
 
     var body: some View {
         HStack(spacing: Graphite.gapXS) {
-            primaryButton
+            PillPrimaryButton()
             Button("Stop", systemImage: "stop.fill") { engine.reset() }
                 .disabled(!engine.hasActiveSession)
             Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right", action: onExpand)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(PillIconButtonStyle())
-    }
-
-    @ViewBuilder
-    private var primaryButton: some View {
-        if engine.isRunning {
-            Button("Pause", systemImage: "pause.fill") { engine.pause() }
-        } else if engine.isPaused {
-            Button("Resume", systemImage: "play.fill") { engine.resume() }
-        } else {
-            Button("Start", systemImage: "play.fill") { engine.start() }
-        }
     }
 }

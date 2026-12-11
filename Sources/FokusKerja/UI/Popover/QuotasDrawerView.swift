@@ -2,11 +2,9 @@ import SwiftUI
 
 /// Expandable footer for session durations, the daily focus goal and the scrolling allowance.
 struct QuotasDrawerView: View {
-    @Environment(TimerEngine.self) private var engine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var isExpanded: Bool
 
-    private static let rowSpacing: CGFloat = 6
     private static let contentPadding: CGFloat = 16
 
     var body: some View {
@@ -40,52 +38,12 @@ struct QuotasDrawerView: View {
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
             if isExpanded {
-                rows
+                QuotaRows()
                     .padding(.horizontal, Graphite.popoverPadding + 2)
                     .padding(.top, 2)
                     .padding(.bottom, Self.contentPadding - 2)
                     .transition(.opacity)
             }
-        }
-    }
-
-    private var rows: some View {
-        let s = engine.session
-        return VStack(spacing: Self.rowSpacing) {
-            QuotaRow(
-                title: TimerMode.focus.title, tint: TimerMode.focus.accentColor,
-                valueText: TimeFormat.minutes(s.focusDurationSeconds),
-                seconds: s.focusDurationSeconds, step: 5 * 60, range: 5 * 60...120 * 60,
-                isEditable: engine.canEditQuota(for: .focus)
-            ) { engine.setDuration($0, for: .focus) }
-
-            QuotaRow(
-                title: TimerMode.shortBreak.title, tint: TimerMode.shortBreak.accentColor,
-                valueText: TimeFormat.minutes(s.shortBreakDurationSeconds),
-                seconds: s.shortBreakDurationSeconds, step: 60, range: 60...30 * 60,
-                isEditable: engine.canEditQuota(for: .shortBreak)
-            ) { engine.setDuration($0, for: .shortBreak) }
-
-            QuotaRow(
-                title: TimerMode.coffee.title, tint: TimerMode.coffee.accentColor,
-                valueText: TimeFormat.minutes(s.coffeeDurationSeconds),
-                seconds: s.coffeeDurationSeconds, step: 5 * 60, range: 5 * 60...60 * 60,
-                isEditable: engine.canEditQuota(for: .coffee)
-            ) { engine.setDuration($0, for: .coffee) }
-
-            QuotaRow(
-                title: "Daily Focus Goal", tint: Graphite.systemBlue,
-                valueText: TimeFormat.hoursMinutes(s.dailyFocusGoalSeconds),
-                seconds: s.dailyFocusGoalSeconds, step: 30 * 60, range: 30 * 60...12 * 3600,
-                isEditable: true
-            ) { engine.setDailyFocusGoal($0) }
-
-            QuotaRow(
-                title: "Scrolling / day", tint: TimerMode.scrolling.accentColor,
-                valueText: TimeFormat.minutes(s.scrollingAllowanceSeconds),
-                seconds: s.scrollingAllowanceSeconds, step: 5 * 60, range: 0...120 * 60,
-                isEditable: engine.canEditQuota(for: .scrolling)
-            ) { engine.setScrollingAllowance($0) }
         }
     }
 }
