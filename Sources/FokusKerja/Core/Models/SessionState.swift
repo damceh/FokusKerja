@@ -2,8 +2,9 @@ import Foundation
 
 /// Active timer session plus today's focus/scrolling counters.
 ///
-/// Time is wall-clock based: `targetEndDate` is the source of truth and remaining
-/// time is derived from the current date, never from a decremented counter.
+/// Time is wall-clock based: `targetEndDate` is the source of truth while running and
+/// remaining time is derived from the current date, never from a decremented counter.
+/// While paused, the exact remainder is kept in `pausedRemainingSeconds`.
 struct SessionState: Codable, Equatable, Sendable {
     static let defaultDailyFocusGoalSeconds = 4 * 60 * 60
 
@@ -11,10 +12,17 @@ struct SessionState: Codable, Equatable, Sendable {
     var plannedDurationSeconds: Int = TimerMode.focus.defaultDuration
     var sessionStartDate: Date?
     var targetEndDate: Date?
+    var pausedRemainingSeconds: Double?
 
     var isRunning = false
     var isOvertime = false
     var overtimeSeconds = 0
+    /// `true` while running a snooze grace period; the scrolling pool is already spent.
+    var isSnoozed = false
+    /// Nominal XP owed for the current overtime stretch (15 XP per minute).
+    var overtimeDrainUnits = 0
+    /// XP actually removed during the current overtime stretch (after the level floor clamp).
+    var overtimeXPDrained = 0
 
     var dailyFocusSeconds = 0
     var dailyFocusGoalSeconds = SessionState.defaultDailyFocusGoalSeconds

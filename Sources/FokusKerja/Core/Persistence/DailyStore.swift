@@ -34,20 +34,24 @@ final class DailyStore {
 
     /// Loads saved state, applying the daily reset. Missing or undecodable data yields fresh defaults.
     func load() -> PersistedState {
-        let current = now()
         guard
             let data = defaults.data(forKey: key),
-            var state = try? decoder.decode(PersistedState.self, from: data)
+            let state = try? decoder.decode(PersistedState.self, from: data)
         else {
-            return PersistedState(session: SessionState(), gamification: GamificationState(lastActiveDate: current))
+            return PersistedState(session: SessionState(), gamification: GamificationState(lastActiveDate: now()))
         }
+        return applyingDailyReset(state)
+    }
 
-        if !calendar.isDate(state.gamification.lastActiveDate, inSameDayAs: current) {
-            state.session.resetDailyCounters()
-            state.gamification.resetDailyFlags()
-            state.gamification.lastActiveDate = current
-        }
-        return state
+    /// Returns `state` with the daily counters reset when its `lastActiveDate` is not today.
+    func applyingDailyReset(_ state: PersistedState) -> PersistedState {
+        let current = now()
+        guard !calendar.isDate(state.gamification.lastActiveDate, inSameDayAs: current) else { return state }
+        var reset = state
+        reset.session.resetDailyCounters()
+        reset.gamification.resetDailyFlags()
+        reset.gamification.lastActiveDate = current
+        return reset
     }
 
     func save(_ state: PersistedState) throws {
