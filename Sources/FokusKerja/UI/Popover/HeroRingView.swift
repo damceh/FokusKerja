@@ -178,35 +178,3 @@ struct HeroRingView: View {
         }
     }
 }
-
-/// Recessed-graphite pill used for Start / Pause / Resume / Reset.
-private struct HeroPillButtonStyle: ButtonStyle {
-    let iconTint: Color
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(PillLabelStyle(iconTint: iconTint))
-            .font(Graphite.Typography.labelMD)
-            .foregroundStyle(Graphite.textPrimary)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
-            .background(Capsule().fill(Graphite.pillControl))
-            .contentShape(Capsule())
-            .opacity(isEnabled ? 1 : 0.4)
-            .pressFeedback(isPressed: configuration.isPressed)
-    }
-}
-
-private struct PillLabelStyle: LabelStyle {
-    let iconTint: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 5) {
-            configuration.icon
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(iconTint)
-            configuration.title
-        }
-    }
-}

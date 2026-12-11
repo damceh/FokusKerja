@@ -1,11 +1,5 @@
 import Foundation
 
-/// Everything persisted between launches.
-struct PersistedState: Codable, Equatable, Sendable {
-    var session: SessionState
-    var gamification: GamificationState
-}
-
 /// JSON-in-`UserDefaults` persistence with a calendar-day rollover.
 ///
 /// On `load()`, if `gamification.lastActiveDate` is not today, the daily counters

@@ -2,12 +2,6 @@ import AppKit
 import UserNotifications
 import os
 
-enum FeedbackEvent {
-    case focusCompleted(xp: Int)
-    case breakCompleted(TimerMode)
-    case overtimeStarted(TimerMode)
-}
-
 /// Plays a subtle system sound and posts a local notification, once per event.
 /// Notifications are skipped when permission is denied or the process is not an app bundle
 /// (e.g. a bare `swift run` binary, where `UNUserNotificationCenter` is unavailable).
