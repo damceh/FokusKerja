@@ -1,0 +1,60 @@
+import Foundation
+
+/// Everything persisted between launches.
+struct PersistedState: Codable, Equatable, Sendable {
+    var session: SessionState
+    var gamification: GamificationState
+}
+
+/// JSON-in-`UserDefaults` persistence with a calendar-day rollover.
+///
+/// On `load()`, if `gamification.lastActiveDate` is not today, the daily counters
+/// (`dailyFocusSeconds`, `scrollingRemainingSeconds`, `isCleanDay`) are reset.
+final class DailyStore {
+    static let defaultKey = "com.fokuskerja.macos.state.v1"
+
+    private let defaults: UserDefaults
+    private let key: String
+    private let calendar: Calendar
+    private let now: () -> Date
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    init(
+        defaults: UserDefaults = .standard,
+        key: String = DailyStore.defaultKey,
+        calendar: Calendar = .current,
+        now: @escaping () -> Date = { .now }
+    ) {
+        self.defaults = defaults
+        self.key = key
+        self.calendar = calendar
+        self.now = now
+    }
+
+    /// Loads saved state, applying the daily reset. Missing or undecodable data yields fresh defaults.
+    func load() -> PersistedState {
+        let current = now()
+        guard
+            let data = defaults.data(forKey: key),
+            var state = try? decoder.decode(PersistedState.self, from: data)
+        else {
+            return PersistedState(session: SessionState(), gamification: GamificationState(lastActiveDate: current))
+        }
+
+        if !calendar.isDate(state.gamification.lastActiveDate, inSameDayAs: current) {
+            state.session.resetDailyCounters()
+            state.gamification.resetDailyFlags()
+            state.gamification.lastActiveDate = current
+        }
+        return state
+    }
+
+    func save(_ state: PersistedState) throws {
+        defaults.set(try encoder.encode(state), forKey: key)
+    }
+
+    func clear() {
+        defaults.removeObject(forKey: key)
+    }
+}
