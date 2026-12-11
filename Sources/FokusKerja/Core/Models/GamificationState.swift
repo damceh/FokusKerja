@@ -30,14 +30,28 @@ struct GamificationState: Codable, Equatable, Sendable {
         max(0, totalXP - Self.levelFloorXP(currentLevel))
     }
 
-    /// `1.0 + min(streakDays * 0.1, 0.5)` on a clean day, otherwise `1.0`.
+    /// Multiplier the current streak earns: `1.0 + min(streakDays * 0.1, 0.5)`.
+    var streakMultiplier: Double {
+        1.0 + min(Double(streakDays) * 0.1, 0.5)
+    }
+
+    /// `streakMultiplier` on a clean day, otherwise `1.0`.
     var cleanMultiplier: Double {
-        guard isCleanDay else { return 1.0 }
-        return 1.0 + min(Double(streakDays) * 0.1, 0.5)
+        isCleanDay ? streakMultiplier : 1.0
     }
 
     /// Clears the per-day flag. XP, level and streak are preserved.
     mutating func resetDailyFlags() {
         isCleanDay = true
+    }
+
+    /// Zeroes the streak when more than one calendar day separates `now` from the last
+    /// day the daily goal was reached (a day was missed entirely).
+    mutating func resetStreakIfBroken(now: Date, calendar: Calendar) {
+        guard streakDays > 0, let last = lastStreakAwardDate else { return }
+        let gap = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: now)
+        ).day ?? 0
+        if gap > 1 { streakDays = 0 }
     }
 }

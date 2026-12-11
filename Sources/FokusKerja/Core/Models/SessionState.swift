@@ -27,6 +27,11 @@ struct SessionState: Codable, Equatable, Sendable {
     var dailyFocusSeconds = 0
     var dailyFocusGoalSeconds = SessionState.defaultDailyFocusGoalSeconds
     var scrollingRemainingSeconds = TimerMode.scrolling.defaultDuration
+    var focusDurationSeconds = TimerMode.focus.defaultDuration
+    var shortBreakDurationSeconds = TimerMode.shortBreak.defaultDuration
+    var coffeeDurationSeconds = TimerMode.coffee.defaultDuration
+    /// Daily scrolling pool; `scrollingRemainingSeconds` is refilled to this each day.
+    var scrollingAllowanceSeconds = TimerMode.scrolling.defaultDuration
 
     var currentTask = ""
 
@@ -34,6 +39,16 @@ struct SessionState: Codable, Equatable, Sendable {
     func remainingSeconds(at now: Date) -> Int {
         guard let targetEndDate else { return 0 }
         return max(0, Int(targetEndDate.timeIntervalSince(now).rounded(.up)))
+    }
+
+    /// Configured session length for `mode`. For `.scrolling` this is the daily allowance.
+    func duration(for mode: TimerMode) -> Int {
+        switch mode {
+        case .focus: focusDurationSeconds
+        case .shortBreak: shortBreakDurationSeconds
+        case .coffee: coffeeDurationSeconds
+        case .scrolling: scrollingAllowanceSeconds
+        }
     }
 
     var dailyFocusProgress: Double {
@@ -48,6 +63,6 @@ struct SessionState: Codable, Equatable, Sendable {
     /// Clears the per-day counters. Goal and task are preserved.
     mutating func resetDailyCounters() {
         dailyFocusSeconds = 0
-        scrollingRemainingSeconds = TimerMode.scrolling.defaultDuration
+        scrollingRemainingSeconds = scrollingAllowanceSeconds
     }
 }

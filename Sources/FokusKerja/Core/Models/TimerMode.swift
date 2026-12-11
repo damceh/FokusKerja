@@ -27,6 +27,12 @@ enum TimerMode: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Only the daily-allowance and coffee modes turn into soft-friction overtime at `00:00`.
+    /// Focus completes and Short Break simply ends.
+    var entersOvertime: Bool {
+        self == .coffee || self == .scrolling
+    }
+
     var accentColor: Color {
         switch self {
         case .focus: Graphite.systemBlue

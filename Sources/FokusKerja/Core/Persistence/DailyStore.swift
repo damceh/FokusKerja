@@ -9,7 +9,8 @@ struct PersistedState: Codable, Equatable, Sendable {
 /// JSON-in-`UserDefaults` persistence with a calendar-day rollover.
 ///
 /// On `load()`, if `gamification.lastActiveDate` is not today, the daily counters
-/// (`dailyFocusSeconds`, `scrollingRemainingSeconds`, `isCleanDay`) are reset.
+/// (`dailyFocusSeconds`, `scrollingRemainingSeconds`, `isCleanDay`) are reset, and the streak
+/// is zeroed when a whole calendar day passed without reaching the daily goal.
 final class DailyStore {
     static let defaultKey = "com.fokuskerja.macos.state.v1"
 
@@ -50,6 +51,7 @@ final class DailyStore {
         var reset = state
         reset.session.resetDailyCounters()
         reset.gamification.resetDailyFlags()
+        reset.gamification.resetStreakIfBroken(now: current, calendar: calendar)
         reset.gamification.lastActiveDate = current
         return reset
     }
