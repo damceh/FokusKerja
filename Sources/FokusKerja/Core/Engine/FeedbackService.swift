@@ -4,6 +4,7 @@ import os
 
 enum FeedbackEvent {
     case focusCompleted(xp: Int)
+    case breakCompleted(TimerMode)
     case overtimeStarted(TimerMode)
 }
 
@@ -11,7 +12,7 @@ enum FeedbackEvent {
 /// Notifications are skipped when permission is denied or the process is not an app bundle
 /// (e.g. a bare `swift run` binary, where `UNUserNotificationCenter` is unavailable).
 @MainActor
-final class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
+class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
     private let logger = Logger(subsystem: "com.fokuskerja.macos", category: "feedback")
     private let notificationsAvailable = Bundle.main.bundleURL.pathExtension == "app"
 
@@ -39,7 +40,7 @@ final class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
 
     private func soundName(for event: FeedbackEvent) -> NSSound.Name {
         switch event {
-        case .focusCompleted: "Glass"
+        case .focusCompleted, .breakCompleted: "Glass"
         case .overtimeStarted: "Pop"
         }
     }
@@ -50,6 +51,9 @@ final class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
         case .focusCompleted(let xp):
             content.title = "Focus session complete"
             content.body = xp > 0 ? "+\(xp) XP earned. Time for a break." : "Time for a break."
+        case .breakCompleted(let mode):
+            content.title = "\(mode.title) complete"
+            content.body = "Ready to get back to Focus?"
         case .overtimeStarted(let mode):
             content.title = mode == .scrolling ? "Scrolling allowance used up" : "\(mode.title) is over"
             content.body = "Overtime is draining \(GamificationEngine.overtimeDrainPerMinute) XP per minute. Back to Focus?"

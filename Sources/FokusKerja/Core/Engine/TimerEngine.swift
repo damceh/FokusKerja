@@ -7,8 +7,9 @@ import os
 ///
 /// Behavior notes:
 /// - Focus reaching `00:00` completes the session and goes idle.
-/// - Non-focus modes (short break, coffee, scrolling) reaching `00:00` enter soft-friction
-///   overtime: count up, `isCleanDay = false`, live `-15 XP/m` drain. Never auto-switches.
+/// - Coffee and Scrolling reaching `00:00` enter soft-friction overtime: count up,
+///   `isCleanDay = false`, live `-15 XP/m` drain. Never auto-switches.
+/// - Short Break reaching `00:00` just ends (idle) with completion feedback; no overtime.
 /// - `pause()` is ignored during overtime. `reset()` and `switchMode(to:)` end the current
 ///   session; an unfinished focus session is scored by elapsed time (anti-farming rule).
 @MainActor
@@ -115,7 +116,7 @@ final class TimerEngine {
         now = date
         let planned = session.activeMode == .scrolling
             ? session.scrollingRemainingSeconds
-            : session.activeMode.defaultDuration
+            : session.duration(for: session.activeMode)
         session.plannedDurationSeconds = planned
         session.sessionStartDate = date
         session.targetEndDate = date.addingTimeInterval(Double(planned))
@@ -188,6 +189,47 @@ final class TimerEngine {
         start()
     }
 
+    // MARK: - Settings
+
+    /// Duration/allowance edits are blocked for the mode that is currently in a session.
+    func canEditQuota(for mode: TimerMode) -> Bool {
+        !(hasActiveSession && session.activeMode == mode)
+    }
+
+    func setDuration(_ seconds: Int, for mode: TimerMode) {
+        guard mode != .scrolling, canEditQuota(for: mode) else { return }
+        let value = max(60, seconds)
+        switch mode {
+        case .focus: session.focusDurationSeconds = value
+        case .shortBreak: session.shortBreakDurationSeconds = value
+        case .coffee: session.coffeeDurationSeconds = value
+        case .scrolling: return
+        }
+        refreshIdlePlan()
+        persist()
+    }
+
+    /// Changes the daily scrolling allowance; today's remaining pool shifts by the same amount.
+    func setScrollingAllowance(_ seconds: Int) {
+        guard canEditQuota(for: .scrolling) else { return }
+        let value = max(0, seconds)
+        let shifted = session.scrollingRemainingSeconds + value - session.scrollingAllowanceSeconds
+        session.scrollingRemainingSeconds = min(value, max(0, shifted))
+        session.scrollingAllowanceSeconds = value
+        refreshIdlePlan()
+        persist()
+    }
+
+    func setDailyFocusGoal(_ seconds: Int) {
+        session.dailyFocusGoalSeconds = max(60, seconds)
+        persist()
+    }
+
+    /// Saves the task text; called when editing ends rather than on every keystroke.
+    func commitCurrentTask() {
+        persist()
+    }
+
     // MARK: - Ticking
 
     private func startTicker() {
@@ -220,7 +262,13 @@ final class TimerEngine {
 
         if !session.isOvertime {
             syncScrollingPool(at: date)
-            if date >= end { enterOvertime() }
+            if date >= end {
+                guard session.activeMode.entersOvertime else {
+                    finishBreak()
+                    return
+                }
+                enterOvertime()
+            }
         }
         if session.isOvertime { updateOvertime(at: date, end: end) }
     }
@@ -241,6 +289,14 @@ final class TimerEngine {
 
         if xp > 0 { showXPDelta(xp) }
         if completed { feedback.send(.focusCompleted(xp: xp)) }
+        persist()
+    }
+
+    private func finishBreak() {
+        let mode = session.activeMode
+        clearActive()
+        refreshIdlePlan()
+        feedback.send(.breakCompleted(mode))
         persist()
     }
 
@@ -325,7 +381,7 @@ final class TimerEngine {
         guard !hasActiveSession else { return }
         session.plannedDurationSeconds = session.activeMode == .scrolling
             ? session.scrollingRemainingSeconds
-            : session.activeMode.defaultDuration
+            : session.duration(for: session.activeMode)
     }
 
     private func rolloverIfNeeded() {
