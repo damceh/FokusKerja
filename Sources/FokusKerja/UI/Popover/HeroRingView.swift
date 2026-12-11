@@ -151,6 +151,7 @@ struct HeroRingView: View {
                 .buttonStyle(HeroPillButtonStyle(iconTint: Graphite.textTertiary))
                 .disabled(!engine.hasActiveSession)
         }
+        .fixedSize()
     }
 
     private var overtimeControls: some View {
