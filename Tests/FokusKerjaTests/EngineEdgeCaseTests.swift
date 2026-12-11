@@ -18,12 +18,12 @@ final class OvertimeScopeTests: XCTestCase {
     private var suiteName = ""
     private var defaults: UserDefaults!
 
-    override func setUp() async throws {
+    override func setUp() {
         suiteName = "fokuskerja.tests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
     }
 
-    override func tearDown() async throws {
+    override func tearDown() {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
@@ -35,7 +35,7 @@ final class OvertimeScopeTests: XCTestCase {
         return TimerEngine(store: store, feedback: feedback, clock: { clock.now })
     }
 
-    func testShortBreakEndsAtZeroWithoutOvertimeOrDrain() async throws {
+    func testShortBreakEndsAtZeroWithoutOvertimeOrDrain() {
         let clock = FakeClock(.now)
         let feedback = RecordingFeedback()
         let engine = makeEngine(clock: clock, feedback: feedback)
@@ -43,7 +43,7 @@ final class OvertimeScopeTests: XCTestCase {
         engine.switchMode(to: .shortBreak)
         engine.start()
         clock.now.addTimeInterval(TimeInterval(TimerMode.shortBreak.defaultDuration + 9))
-        try await Task.sleep(for: .milliseconds(700))
+        engine.tick()
 
         XCTAssertFalse(engine.isRunning)
         XCTAssertFalse(engine.isOvertime)
@@ -55,7 +55,7 @@ final class OvertimeScopeTests: XCTestCase {
         }
     }
 
-    func testCoffeeStillEntersOvertimeAndDrainsXP() async throws {
+    func testCoffeeStillEntersOvertimeAndDrainsXP() {
         let clock = FakeClock(.now)
         let feedback = RecordingFeedback()
         let engine = makeEngine(clock: clock, feedback: feedback)
@@ -63,7 +63,7 @@ final class OvertimeScopeTests: XCTestCase {
         engine.switchMode(to: .coffee)
         engine.start()
         clock.now.addTimeInterval(TimeInterval(TimerMode.coffee.defaultDuration + 9))
-        try await Task.sleep(for: .milliseconds(700))
+        engine.tick()
 
         XCTAssertTrue(engine.isOvertime)
         XCTAssertFalse(engine.gamification.isCleanDay)
