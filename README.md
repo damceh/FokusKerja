@@ -1,0 +1,211 @@
+<div align="center">
+  <img src="docs/images/icon.png" alt="FokusKerja app icon" width="112" height="112">
+
+  <h1>FokusKerja</h1>
+
+  <p><strong>A menu-bar focus timer that nudges you off the feed while your coding agent works.</strong></p>
+
+  <p>
+    <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-lightgrey?logo=apple&logoColor=white">
+    <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
+    <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  </p>
+</div>
+
+<p align="center">
+  <img src="docs/images/mode-focus.png" alt="The FokusKerja popover: a 25-minute Focus timer, the daily goal bar, the four modes and the Quotas and Durations drawer" width="320">
+</p>
+
+<p align="center">
+  <img src="docs/images/pill-focus.png" alt="The floating pill showing 25:00, Focus, 1.0x" width="224">
+</p>
+
+## Why I built this
+
+Most of my day is spent next to a coding agent. I give it a task, and while it works I open Reels,
+TikTok or YouTube Shorts "for a minute". Ten minutes later the agent is done, I'm not, and the day
+has a hole in it.
+
+I didn't want a blocker. Blockers get disabled. I wanted something that makes the habit **visible
+and slightly expensive** while still leaving the choice to me. FokusKerja ("focus work" in
+Indonesian) is that: a small timer in the menu bar that rewards focus and keeps an honest count of
+how much time goes to scrolling.
+
+## Features
+
+- **Four modes**: Focus, Short Break, Coffee Time and Scrolling, each with its own duration.
+- **Daily goal** (4 hours by default) with a progress bar, plus XP, levels and streaks.
+- **A daily Scrolling allowance** (25 minutes by default) that is shared across the day, so every
+  minute of scrolling is taken from the same pool.
+- **Soft friction, not a lock.** Run past a Coffee or Scrolling timer and it counts up into
+  *overtime*: you get one sound and one notification, the day stops being "clean", and XP drains.
+  Your screen stays yours.
+- **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
+  top while you work.
+- **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
+  access, no telemetry. Everything is stored locally.
+
+## A quick tour
+
+Each mode has its own accent color, so you can tell at a glance what you're in. Above is Focus; the
+other three are below. Durations and the daily allowance are adjustable from the **Quotas &
+Durations** drawer at the bottom of the popover.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/mode-short-break.png" alt="Short Break mode selected" width="240"><br><sub><b>Short Break</b></sub></td>
+    <td align="center"><img src="docs/images/mode-coffee.png" alt="Coffee Time mode selected" width="240"><br><sub><b>Coffee Time</b></sub></td>
+    <td align="center"><img src="docs/images/mode-scrolling.png" alt="Scrolling mode selected, with 25 minutes left today" width="240"><br><sub><b>Scrolling</b></sub></td>
+  </tr>
+</table>
+
+The floating pill keeps the timer, the mode and your current multiplier on screen without taking
+focus from whatever you're typing in.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/pill-focus.png" alt="Pill in Focus mode" width="190"></td>
+    <td align="center"><img src="docs/images/pill-short-break.png" alt="Pill in Short Break mode" width="190"></td>
+    <td align="center"><img src="docs/images/pill-coffee.png" alt="Pill in Coffee Time mode" width="190"></td>
+    <td align="center"><img src="docs/images/pill-scrolling.png" alt="Pill in Scrolling mode" width="190"></td>
+  </tr>
+</table>
+
+## Download
+
+1. Download `FokusKerja-<version>.dmg` from the
+   [latest release](https://github.com/damceh/FokusKerja/releases/latest).
+2. Open it and drag **FokusKerja** into **Applications**.
+3. Open the app. It lives in the menu bar and has no Dock icon.
+
+> [!IMPORTANT]
+> FokusKerja is not notarized by Apple, so macOS blocks it the first time. This is expected for an
+> independent app.
+>
+> - **macOS 15 and later:** open the app once, dismiss the warning, then go to
+>   **System Settings > Privacy & Security**, scroll to the message about FokusKerja and click
+>   **Open Anyway**.
+> - **macOS 14:** right-click the app and choose **Open**, then **Open** again.
+>
+> If you'd rather not, [build it from source](#build-from-source). It takes a minute.
+
+Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
+
+## How it works
+
+You pick a mode, set a task title if you like, and start the timer. Focus sessions add to your
+daily goal and earn XP. Breaks are there to be used, within limits.
+
+| Mode | At 00:00 | Counts toward |
+|---|---|---|
+| Focus | Session completes, XP is awarded | Daily goal |
+| Short Break | Simply ends | Nothing |
+| Coffee Time | Enters overtime | Nothing |
+| Scrolling | Enters overtime | Today's Scrolling allowance |
+
+**The rules, in short**
+
+- **XP:** 10 per focus minute, multiplied by a *clean day* bonus of `1 + min(0.1 × streak days, 0.5)`.
+  Stopping before 80% of the planned time earns nothing.
+- **Overtime:** drains 15 XP per minute until you go back to Focus or snooze for 5 minutes. XP never
+  drops below the start of your current level, and overtime never resets your streak.
+- **Levels:** level *n* costs `500 × n` XP.
+- **Streak:** +1 on each day you reach the daily goal. It resets only after more than one full
+  calendar day without reaching it.
+
+The full vocabulary is in [`CONTEXT.md`](CONTEXT.md).
+
+## Built with
+
+Swift 5.9, SwiftUI and AppKit, built with Swift Package Manager. There are **no third-party
+dependencies** and no Xcode project.
+
+```mermaid
+flowchart LR
+    T[TimerEngine<br/>wall-clock] --> S[SessionState]
+    S --> G[GamificationEngine<br/>XP, level, streak]
+    T --> F[FeedbackService<br/>sound + notification]
+    S --> V[Popover and Pill views]
+    D[(DailyStore<br/>UserDefaults JSON)] <--> S
+```
+
+A few decisions worth explaining:
+
+- **The timer reads the clock, it doesn't count ticks.** Each session stores its start and target
+  end dates, and the remaining time is derived from `Date.now`. A throttled timer or a sleeping
+  laptop can't make it drift.
+- **The menu-bar item is built by hand.** SwiftUI's `MenuBarExtra` can't be opened
+  programmatically and gives little control over placement, fades and dismissal. FokusKerja owns an
+  `NSStatusItem` and a non-activating `NSPanel` instead, so the popover opens under the item,
+  fades in and out, grows downward only, and closes on Esc or an outside click without ever
+  stealing focus from your editor.
+- **The pill never takes focus.** It is a non-activating floating panel that joins every Space, so
+  clicking it doesn't pull you out of what you were typing.
+- **No SwiftUI scene at all.** The app starts from a plain `NSApplication`. Even an empty
+  `Settings` scene opens a window at launch, which a menu-bar utility shouldn't have.
+- **Time is injectable.** Engines take a clock, so tests move time forward and call `tick()`
+  instead of sleeping.
+
+### Design
+
+The look is a restrained dark "graphite" glass, closer to Control Center than to a dashboard.
+
+| | |
+|---|---|
+| **Surface** | `#1E1E20` at 78% over `.ultraThinMaterial`, a 1 pt top highlight, 0.5 pt hairline border, no inner shadows |
+| **Geometry** | Concentric radii: 20 pt outer, 12 pt padding, 8 pt inner |
+| **Type** | SF Pro, with `.monospacedDigit()` on every number so nothing jitters |
+| **Motion** | Interruptible springs (response 0.25, damping 0.85), 0.97 press scale, no idle animation |
+| **Accessibility** | Reduce Motion swaps springs for a short ease and press scaling for a dim |
+
+Every token and edge case (long overtime, 80-character task titles, bright wallpapers) is written
+down in [`DESIGN.md`](DESIGN.md).
+
+## Build from source
+
+You need macOS 14+ and the Swift 5.9+ toolchain (Xcode or the Command Line Tools).
+
+```bash
+git clone https://github.com/damceh/FokusKerja.git
+cd FokusKerja
+./scripts/run.sh
+```
+
+`run.sh` builds the package, assembles `dist/FokusKerja.app`, ad-hoc signs it and launches it. The
+app has to run as a bundle, not a bare binary, for notifications and the menu-bar-only behavior to
+work.
+
+## Development
+
+```bash
+swift build     # compile
+swift test      # unit tests (XCTest + Swift Testing)
+./scripts/run.sh            # build, bundle and launch a debug app
+./scripts/make-release.sh   # universal release build packed into dist/FokusKerja-<version>.dmg
+```
+
+```text
+Sources/FokusKerja/
+├── App/          entry point and AppDelegate
+├── Core/         models, TimerEngine, GamificationEngine, DailyStore
+├── DesignSystem/ tokens, glass, springs, Reduce Motion helpers
+├── UI/           Popover, FloatingPill and menu bar views
+└── Windowing/    status item, popover panel, floating pill panel
+Tests/FokusKerjaTests/
+```
+
+Engine tests drive an injected clock; UI is checked by running the app against `DESIGN.md`.
+Contributor and agent conventions live in [`AGENTS.md`](AGENTS.md), and the vendored agent skills
+under `.agents/` are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## Status and known limitations
+
+Version `0.1.0`. It's a personal project built around my own workflow, so it may have rough edges on
+other setups. Not yet verified:
+
+- Multiple displays and the popover over full-screen Spaces
+- Running with Reduce Motion turned on
+- macOS versions other than the one above
+
+Issues and notes are welcome.
