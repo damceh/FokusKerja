@@ -16,6 +16,8 @@ struct PopoverRootView: View {
 
     var isPillVisible = false
     var onTogglePill: (() -> Void)?
+    /// Receives the height the hosting window should have; it keeps its top edge fixed.
+    var onWindowHeightChange: (CGFloat) -> Void = { _ in }
 
     private static let minimumHeight: CGFloat = 500
 
@@ -44,10 +46,12 @@ struct PopoverRootView: View {
         .graphiteGlass(isOvertime: engine.isOvertime)
         // Pinned to the window height so the hosting view never centers the glass vertically.
         .frame(height: windowHeight, alignment: .top)
-        .background(ClearWindowBackground(contentHeight: windowHeight))
         .preferredColorScheme(.dark)
         .onChange(of: contentHeight) { _, newHeight in
             if newHeight > windowHeight { windowHeight = newHeight }
+        }
+        .onChange(of: windowHeight) { _, newHeight in
+            onWindowHeightChange(newHeight)
         }
     }
 

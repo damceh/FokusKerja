@@ -1,25 +1,66 @@
 import AppKit
+import SwiftUI
 
-/// Owns the long-lived objects shared by the menu bar popover and the floating pill.
+/// Owns the long-lived objects shared by the menu bar item, the popover and the floating pill,
+/// and coordinates moving between the popover and the pill.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let feedback: FeedbackService
     let engine: TimerEngine
     let pillController: FloatingPanelController
 
+    private var statusItemController: StatusItemController?
+    private var popoverController: PopoverPanelController?
+
     override init() {
         let feedback = FeedbackService()
         let engine = TimerEngine(feedback: feedback)
         self.feedback = feedback
         self.engine = engine
-        self.pillController = FloatingPanelController(
-            engine: engine,
-            onExpand: { PopoverPresenter.openMenuBarPopover() }
-        )
+        self.pillController = FloatingPanelController(engine: engine)
         super.init()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let statusItem = StatusItemController(engine: engine) { [weak self] timestamp in
+            self?.popoverController?.handleStatusItemPress(timestamp: timestamp)
+        }
+        let popover = PopoverPanelController(
+            anchorFrame: { statusItem.anchorFrame },
+            makeContent: { [weak self] reportWindowHeight in
+                self?.makePopoverContent(reportWindowHeight: reportWindowHeight) ?? NSView()
+            }
+        )
+        pillController.onExpand = { [weak popover] in popover?.show() }
+
+        statusItemController = statusItem
+        popoverController = popover
+        statusItem.start()
         feedback.prepare()
+    }
+
+    // MARK: Popover and pill
+
+    private func makePopoverContent(reportWindowHeight: @escaping (CGFloat) -> Void) -> NSView {
+        let root = PopoverHostView(
+            pill: pillController,
+            onTogglePill: { [weak self] in self?.togglePill() },
+            onWindowHeightChange: reportWindowHeight
+        )
+        .environment(engine)
+        let hosting = NSHostingView(rootView: root)
+        // The panel is sized explicitly; the hosting view must not impose its own limits.
+        hosting.sizingOptions = []
+        return hosting
+    }
+
+    /// Entering the pill closes the popover; leaving it (from the popover) keeps the popover open.
+    private func togglePill() {
+        if pillController.isPillVisible {
+            pillController.setVisible(false)
+        } else {
+            pillController.setVisible(true)
+            popoverController?.hide()
+        }
     }
 }

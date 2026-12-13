@@ -11,27 +11,43 @@ final class FloatingPanelController {
     static let screenMargin: CGFloat = 16
 
     private(set) var isPillVisible = false
+    /// Called by `expand()` after the pill hides; the app uses it to bring the popover back.
+    @ObservationIgnored var onExpand: () -> Void
 
     @ObservationIgnored private let engine: TimerEngine
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let onExpand: () -> Void
+    @ObservationIgnored private let animates: Bool
+    @ObservationIgnored private let entrance = PillEntranceModel()
     @ObservationIgnored private var panel: FloatingPillPanel?
     @ObservationIgnored private var moveObserver: NSObjectProtocol?
     @ObservationIgnored private var dragAnchor: (mouse: NSPoint, origin: NSPoint)?
+    @ObservationIgnored private var transition: Task<Void, Never>?
 
-    init(engine: TimerEngine, defaults: UserDefaults = .standard, onExpand: @escaping () -> Void = {}) {
+    init(
+        engine: TimerEngine,
+        defaults: UserDefaults = .standard,
+        animates: Bool = true,
+        onExpand: @escaping () -> Void = {}
+    ) {
         self.engine = engine
         self.defaults = defaults
+        self.animates = animates
         self.onExpand = onExpand
     }
 
     isolated deinit {
+        transition?.cancel()
         if let moveObserver { NotificationCenter.default.removeObserver(moveObserver) }
         panel?.orderOut(nil)
     }
 
-    /// Whether the panel is actually on screen (as opposed to the intended `isPillVisible`).
+    /// Whether the panel is actually on screen (it stays on screen while fading out).
     var isPanelOnScreen: Bool { panel?.isVisible ?? false }
+
+    /// Waits for the current fade to finish. Tests use this instead of sleeping.
+    func waitForTransition() async {
+        await transition?.value
+    }
 
     // MARK: Visibility
 
@@ -41,12 +57,54 @@ final class FloatingPanelController {
 
     func setVisible(_ visible: Bool) {
         guard visible != isPillVisible else { return }
-        if visible {
-            makePanelIfNeeded().orderFrontRegardless()
-        } else {
-            panel?.orderOut(nil)
-        }
         isPillVisible = visible
+        transition?.cancel()
+        if visible {
+            present()
+        } else {
+            dismiss()
+        }
+    }
+
+    /// Fades the pill in while its content settles from a slightly smaller, higher position.
+    private func present() {
+        let panel = makePanelIfNeeded()
+        guard animates else {
+            entrance.isPresented = true
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+            return
+        }
+        if !panel.isVisible {
+            panel.alphaValue = 0
+            entrance.isPresented = false
+        }
+        panel.orderFrontRegardless()
+        panel.displayIfNeeded()
+        withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: WindowFade.prefersReducedMotion)) {
+            entrance.isPresented = true
+        }
+        transition = Task {
+            await WindowFade.fade(panel, to: 1, duration: SpringCurves.windowFadeInDuration, timing: .easeOut)
+        }
+    }
+
+    private func dismiss() {
+        guard let panel, panel.isVisible else { return }
+        guard animates else {
+            entrance.isPresented = false
+            panel.orderOut(nil)
+            return
+        }
+        withAnimation(SpringCurves.resolved(SpringCurves.stateChange, reduceMotion: WindowFade.prefersReducedMotion)) {
+            entrance.isPresented = false
+        }
+        transition = Task {
+            await WindowFade.fade(panel, to: 0, duration: SpringCurves.windowFadeOutDuration, timing: .easeIn)
+            guard !Task.isCancelled else { return }
+            panel.orderOut(nil)
+            panel.alphaValue = 1
+        }
     }
 
     /// Hides the pill and brings the popover back.
@@ -64,6 +122,7 @@ final class FloatingPanelController {
         let origin = restoredOrigin(size: size) ?? defaultOrigin(size: size)
         let panel = FloatingPillPanel(contentRect: NSRect(origin: origin, size: size))
         let rootView = FloatingPillView(
+            entrance: entrance,
             onExpand: { [weak self] in self?.expand() },
             onDragChanged: { [weak self] in self?.continueDrag() },
             onDragEnded: { [weak self] in self?.dragAnchor = nil }

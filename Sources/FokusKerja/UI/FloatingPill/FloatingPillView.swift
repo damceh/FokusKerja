@@ -4,8 +4,10 @@ import SwiftUI
 /// shifts the timer digits.
 struct FloatingPillView: View {
     @Environment(TimerEngine.self) private var engine
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isHovering = false
 
+    let entrance: PillEntranceModel
     let onExpand: () -> Void
     let onDragChanged: () -> Void
     let onDragEnded: () -> Void
@@ -42,5 +44,8 @@ struct FloatingPillView: View {
         )
         .onHover { isHovering = $0 }
         .preferredColorScheme(.dark)
+        // Entrance: settles from 96% and 6pt higher. Under Reduce Motion only the panel's fade remains.
+        .scaleEffect(reduceMotion || entrance.isPresented ? 1 : 0.96, anchor: .top)
+        .offset(y: reduceMotion || entrance.isPresented ? 0 : -6)
     }
 }

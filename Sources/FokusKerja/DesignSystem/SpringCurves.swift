@@ -15,6 +15,10 @@ enum SpringCurves {
     static let hoverCrossfade = Animation.easeInOut(duration: 0.15)
     static let reducedMotion = Animation.easeInOut(duration: 0.15)
 
+    /// Window fades (`NSAnimationContext`): leaving is quicker than arriving.
+    static let windowFadeOutDuration: TimeInterval = 0.14
+    static let windowFadeInDuration: TimeInterval = 0.18
+
     static let pressScale: CGFloat = 0.97
     static let reducedPressOpacity: Double = 0.7
 
