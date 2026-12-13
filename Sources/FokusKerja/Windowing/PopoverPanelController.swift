@@ -167,17 +167,10 @@ final class PopoverPanelController {
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
         ) { [weak self] event in
             guard let self else { return event }
-            // `keyCode` raises on mouse events, and AppKit drops an event whose monitor raised.
-            let isKeyDown = event.type == .keyDown
-            let keyCode = isKeyDown ? event.keyCode : 0
-            let windowNumber = event.windowNumber
-            let swallow = MainActor.assumeIsolated {
-                self.handle(
-                    isKeyDown
-                        ? .keyDown(keyCode: keyCode, windowNumber: windowNumber)
-                        : .mouseDown(windowNumber: windowNumber, screenLocation: NSEvent.mouseLocation)
-                )
+            guard let translated = PopoverDismissal.event(from: event, screenLocation: NSEvent.mouseLocation) else {
+                return event
             }
+            let swallow = MainActor.assumeIsolated { self.handle(translated) }
             return swallow ? nil : event
         }
 

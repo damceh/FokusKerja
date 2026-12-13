@@ -17,7 +17,7 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 ```
 
 ## Key Directories
-- `Sources/FokusKerja/App/` — `@main` entry (`FokusKerjaApp`), `AppDelegate` (owns `TimerEngine`, `FeedbackService`, `FloatingPanelController`, `StatusItemController`, `PopoverPanelController`; requests notification permission at launch).
+- `Sources/FokusKerja/App/` — `@main` entry (`FokusKerjaMain`, plain `NSApplication`, no SwiftUI scene), `AppDelegate` (owns `TimerEngine`, `FeedbackService`, `FloatingPanelController`, `StatusItemController`, `PopoverPanelController`; requests notification permission at launch).
 - `Core/Models|Engine|Persistence/` — `TimerMode`, `SessionState`, `GamificationState`; `TimerEngine`, `GamificationEngine`, `FeedbackService`; `DailyStore`.
 - `Windowing/` — `FloatingPillPanel`, `FloatingPanelController` (visibility, drag, saved origin, entrance), `StatusItemController` (`NSStatusItem`: glyph + countdown, click toggles, right-click Quit), `PopoverPanel`/`PopoverPanelController` (popover window: placement under the item, fades, top-edge resize, dismissal), `PopoverPlacement`, `PopoverDismissal`, `WindowFade`. `UI/MenuBar/` holds the glyph (`FocusRingGlyph`, `MenuBarGlyphState`, `MenuBarPresentation`).
 - `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `GraphiteProgressBar`, `SpringCurves`.
@@ -49,7 +49,7 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 - `Package.swift` — swift-tools 5.9, `.macOS(.v14)`, single `executableTarget` `FokusKerja` at `Sources/FokusKerja`.
 - `Info.plist` — bundle id `com.fokuskerja.macos`, `LSUIElement`, min OS 14.0; copied into the bundle by `run.sh`.
 - `DESIGN.md` — authoritative color/typography/spacing/motion tokens and break-UI edge cases.
-- `Sources/FokusKerja/App/FokusKerjaApp.swift` — current entry point.
+- `Sources/FokusKerja/App/FokusKerjaMain.swift` — entry point. No SwiftUI `App`/scene: even an empty `Settings` scene opens a 900×450 window at launch.
 
 ## Runtime/Tooling Preferences
 - Swift 5.9+ toolchain, SwiftPM only; macOS 14+ APIs (Observation, `NSStatusItem`). No Xcode project, no external packages, no web fonts.

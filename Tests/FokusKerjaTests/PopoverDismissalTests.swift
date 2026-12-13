@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import FokusKerja
 
@@ -60,5 +60,36 @@ struct PopoverDismissalTests {
     @Test(arguments: [(100.0, 100.7), (100.0, 101.0), (200.0, 100.0)])
     func pressesFarApartAreDifferentClicks(first: TimeInterval, second: TimeInterval) {
         #expect(PopoverDismissal.isSameClick(first, second) == false)
+    }
+
+    // Reading `keyCode` on a mouse event raises, and AppKit drops events whose monitor raised.
+    // A raise here aborts the test process.
+    @Test(arguments: [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown])
+    func translatingAMouseEventNeverReadsItsKeyCode(type: NSEvent.EventType) throws {
+        let event = try #require(NSEvent.mouseEvent(
+            with: type, location: CGPoint(x: 5, y: 6), modifierFlags: [], timestamp: 0,
+            windowNumber: 42, context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+        ))
+        let screen = CGPoint(x: 100, y: 200)
+        #expect(PopoverDismissal.event(from: event, screenLocation: screen)
+            == .mouseDown(windowNumber: 42, screenLocation: screen))
+    }
+
+    @Test func translatingAKeyEventCarriesItsKeyCode() throws {
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 42, context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
+            isARepeat: false, keyCode: PopoverDismissal.escapeKeyCode
+        ))
+        #expect(PopoverDismissal.event(from: event, screenLocation: .zero)
+            == .keyDown(keyCode: PopoverDismissal.escapeKeyCode, windowNumber: 42))
+    }
+
+    @Test func eventTypesTheMonitorDoesNotWatchAreIgnored() throws {
+        let event = try #require(NSEvent.mouseEvent(
+            with: .leftMouseUp, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 42, context: nil, eventNumber: 0, clickCount: 1, pressure: 0
+        ))
+        #expect(PopoverDismissal.event(from: event, screenLocation: .zero) == nil)
     }
 }

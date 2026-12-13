@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// Which events close the popover.
 ///
@@ -8,10 +8,23 @@ import Foundation
 enum PopoverDismissal {
     static let escapeKeyCode: UInt16 = 53
 
-    enum Event {
+    enum Event: Equatable {
         /// `screenLocation` is in screen coordinates, like the status item's frame.
         case mouseDown(windowNumber: Int, screenLocation: CGPoint)
         case keyDown(keyCode: UInt16, windowNumber: Int)
+    }
+
+    /// Translates a monitored event. `keyCode` is read only for key events: it raises on any other
+    /// event type, and AppKit silently drops an event whose monitor raised.
+    static func event(from event: NSEvent, screenLocation: CGPoint) -> Event? {
+        switch event.type {
+        case .keyDown:
+            return .keyDown(keyCode: event.keyCode, windowNumber: event.windowNumber)
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            return .mouseDown(windowNumber: event.windowNumber, screenLocation: screenLocation)
+        default:
+            return nil
+        }
     }
 
     static func shouldDismiss(_ event: Event, panelNumber: Int, statusItemFrame: CGRect?) -> Bool {
