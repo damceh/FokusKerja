@@ -122,12 +122,12 @@ Swift 5.9, SwiftUI and AppKit, built with Swift Package Manager. There are **no 
 dependencies** and no Xcode project.
 
 ```mermaid
-flowchart LR
-    T[TimerEngine<br/>wall-clock] --> S[SessionState]
-    S --> G[GamificationEngine<br/>XP, level, streak]
-    T --> F[FeedbackService<br/>sound + notification]
-    S --> V[Popover and Pill views]
-    D[(DailyStore<br/>UserDefaults JSON)] <--> S
+flowchart TB
+    Timer["TimerEngine<br/>wall-clock"] --> State["SessionState"]
+    Timer --> Feedback["FeedbackService<br/>sound + notification"]
+    State --> Gamification["GamificationEngine<br/>XP, level, streak"]
+    State --> Views["Popover and Pill views"]
+    State <--> Store[("DailyStore<br/>UserDefaults JSON")]
 ```
 
 A few decisions worth explaining:
