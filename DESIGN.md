@@ -99,7 +99,7 @@ typography:
 
 ### 1. Menu Bar Popover (`380 × 500 pt`)
 
-* **Shell Geometry:** `380 pt` width × `500 pt` height (expands smoothly downward only when the `Quotas & Durations` footer drawer is opened).
+* **Shell Geometry:** `380 pt` width × `500 pt` height (the window grows downward only, top edge fixed, in step with the `drawer-reveal` spring when the `Quotas & Durations` footer drawer is opened).
 
 * **Concentric Curvature:** `20 pt` outer radius (`RoundedRectangle(cornerRadius: 20, style: .continuous)`) minus `12 pt` outer padding yields an exact `8 pt` corner radius on all inner mode cards and recessed inputs.
 
@@ -169,8 +169,25 @@ motion:
   ring-tick:
     type: easeOut
     duration: 0.25s
+  drawer-reveal:
+    type: interruptible-spring
+    response: 0.3
+    dampingFraction: 1.0     # critically damped: the glass never overshoots the window edge
+  window-fade-in: 0.18s      # popover and pill panels, easeOut
+  window-fade-out: 0.14s     # leaving is quicker than arriving, easeIn
+  pill-entrance:
+    scale: 0.96 -> 1.0       # anchored top
+    offset-y: -6pt -> 0
+  reduce-motion: easeInOut 0.15s replaces every spring; press scale becomes a 0.7 opacity dim
 
 ```
+
+State changes animate on events (`.adaptiveAnimation(_, value:)`), never on every timer tick.
+
+## Menu Bar Item
+
+* **Glyph:** the Hero Focus Ring as an `18 × 18 pt` monochrome template image (faint `0.32` track, `2.2 pt` arc from 12 o'clock, `2.2 pt` core dot), tinted by the system for light/dark menu bars. Idle shows a 75% arc, running and paused follow session progress, overtime closes the ring. Overtime is never signalled by color; the countdown switches to `+MM:SS`.
+* **Behavior:** click toggles the popover, right-click opens a `Quit FokusKerja` menu. The popover is centered under the item, clamped `8 pt` from the screen edges, `2 pt` below the menu bar.
 
 ## Break-UI & Edge Case Guardrails
 
@@ -192,7 +209,7 @@ Canonical components under `Sources/FokusKerja/`:
 
   * `GraphiteGlassModifier.swift` — `.ultraThinMaterial` + `1pt` top specular highlight + normal/overtime rim border.
 
-  * `SpringCurves.swift` — Interruptible spring presets and tactile `0.97` scale `ButtonStyle`.
+  * `SpringCurves.swift` — Interruptible spring presets, window fade durations and Reduce Motion resolution (`adaptiveAnimation`, `pressFeedback`).
 
 * **Popover (`380 × 500 pt`):**
 
@@ -208,8 +225,14 @@ Canonical components under `Sources/FokusKerja/`:
 
   * `QuotasDrawerView.swift` — Expandable footer drawer for adjusting session durations and daily allowances.
 
+* **Menu Bar & Windowing:**
+
+  * `StatusItemController.swift` / `FocusRingGlyph.swift` — status item, template ring glyph, live countdown.
+
+  * `PopoverPanel.swift` / `PopoverPanelController.swift` — non-activating popover window with placement, fades and dismissal.
+
 * **Floating Pill (`224 × 48 pt`):**
 
-  * `FloatingPillView.swift` — Non-activating `NSPanel` capsule with locked 2-line timer/XP readout.
+  * `FloatingPillView.swift` — Non-activating `NSPanel` capsule with locked 2-line timer/XP readout; settles in via `PillEntranceModel`.
 
   * `PillHoverControls.swift` — Crossfades right slot between `16 pt` mini ring and `Pause` / `Stop` / `Expand` buttons.
