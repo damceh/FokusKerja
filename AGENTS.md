@@ -22,7 +22,7 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 - `Windowing/` — `FloatingPillPanel`, `FloatingPanelController` (visibility, drag, saved origin, entrance), `StatusItemController` (`NSStatusItem`: glyph + countdown, click toggles, right-click Quit), `PopoverPanel`/`PopoverPanelController` (popover window: placement under the item, fades, top-edge resize, dismissal), `PopoverPlacement`, `PopoverDismissal`, `WindowFade`. `UI/MenuBar/` holds the glyph (`FocusRingGlyph`, `MenuBarGlyphState`, `MenuBarPresentation`).
 - `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `GraphiteProgressBar`, `SpringCurves`.
 - `UI/Popover/` (+ `UI/Shared/TimeFormatting`) — popover views. `UI/FloatingPill/` — pill views; `PillPresentation` is the testable model of what the pill shows.
-- `scripts/run.sh` — build + bundle + launch. `dist/`, `.build/` are git-ignored outputs.
+- `scripts/run.sh` — build + bundle + launch. `scripts/make-release.sh` — universal release build, ad-hoc sign, pack `dist/FokusKerja-<version>.dmg` (version from `Info.plist`). `dist/`, `.build/` are git-ignored outputs.
 
 ## Development Commands
 ```bash
