@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let feedback: FeedbackService
     let engine: TimerEngine
     let pillController: FloatingPanelController
+    /// Watches omp and Claude Code. Observes nothing until an Agent is enabled.
+    let agentObserver = AgentObserver(source: FileSystemSessionSource())
 
     private var statusItemController: StatusItemController?
     private var popoverController: PopoverPanelController?
