@@ -1,9 +1,6 @@
 import Foundation
 
-/// Connects Agent transitions to the user: when the policy says an Agent finished while the user
-/// is scrolling or on a break, it plays the sound, posts the notification and triggers the hop.
-///
-/// It only reads the engine.
+/// Sends feedback and triggers the bot's hop without changing the timer or XP.
 @MainActor
 final class AgentNudger {
     private var policy = AgentNudgePolicy()
@@ -21,16 +18,19 @@ final class AgentNudger {
 
     /// Meant to be the `AgentObserver`'s `onTransition`.
     func handle(kind: AgentKind, old: AgentState, new: AgentState) {
-        let shouldNudge = policy.shouldNudge(
+        guard let reason = policy.shouldNudge(
             kind: kind,
             old: old,
             new: new,
             mode: engine.activeMode,
             hasActiveSession: engine.hasActiveSession,
             now: clock()
-        )
-        guard shouldNudge else { return }
-        feedback.send(.agentFinished(kind))
+        ) else { return }
+
+        switch reason {
+        case .finished: feedback.send(.agentFinished(kind))
+        case .needsYou: feedback.send(.agentNeedsYou(kind))
+        }
         model.recordNudge(for: kind)
     }
 }

@@ -47,7 +47,7 @@ struct PillAgentBots: View {
     /// The bots to draw, in `AgentKind` order.
     ///
     /// Only enabled Agents that are not asleep. In overtime only one fits, so the Agent the user
-    /// most needs to see wins: waiting for them first, then working, then stopped.
+    /// most needs to see wins: blocked first, then waiting, working and stopped.
     static func visibleBots(
         states: [AgentKind: AgentState],
         enabled: Set<AgentKind>,
@@ -60,7 +60,7 @@ struct PillAgentBots: View {
         }
         guard isOvertime else { return live }
 
-        for mood in [AgentPresentation.Mood.waiting, .working, .stopped] {
+        for mood in [AgentPresentation.Mood.needsYou, .waiting, .working, .stopped] {
             if let match = live.first(where: { $0.mood == mood }) { return [match] }
         }
         return []

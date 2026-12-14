@@ -41,6 +41,13 @@ struct PillAgentBotsTests {
         #expect(bots(live, overtime: true) == [.omp])
     }
 
+    @Test func needsYouIsVisibleAndTakesPriorityOverWaitingInOvertime() {
+        let states: [AgentKind: AgentState] = [.omp: .waiting, .claudeCode: .needsYou]
+        #expect(bots(states) == [.omp, .claudeCode])
+        #expect(bots(states, overtime: true) == [.claudeCode])
+        #expect(bots(states, enabled: [.omp], overtime: true) == [.omp])
+    }
+
     @Test func overtimePrefersTheAgentThatIsWaitingForTheUser() {
         #expect(bots([.omp: .working(sessions: 1), .claudeCode: .waiting], overtime: true) == [.claudeCode])
         #expect(bots([.omp: .stopped, .claudeCode: .waiting], overtime: true) == [.claudeCode])

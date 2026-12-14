@@ -9,31 +9,39 @@ struct AgentNudgePolicyTests {
 
     private func nudges(
         _ policy: inout AgentNudgePolicy,
-        kind: AgentKind = .omp,
+        kind: AgentKind = .claudeCode,
         old: AgentState = .working(sessions: 1),
         new: AgentState = .waiting,
         mode: TimerMode = .scrolling,
         active: Bool = true,
         at date: Date? = nil
-    ) -> Bool {
+    ) -> AgentNudgeReason? {
         policy.shouldNudge(kind: kind, old: old, new: new, mode: mode, hasActiveSession: active, now: date ?? now)
     }
 
     @Test(arguments: [TimerMode.scrolling, .coffee])
     func anAgentFinishingDuringAScrollingOrCoffeeSessionNudges(mode: TimerMode) {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, mode: mode))
+        #expect(nudges(&policy, mode: mode) == .finished)
+    }
+
+    @Test(arguments: [AgentState.working(sessions: 1), .waiting, .stopped, .asleep], [TimerMode.scrolling, .coffee])
+    func enteringNeedsYouNudgesFromAnyOtherState(old: AgentState, mode: TimerMode) {
+        var policy = AgentNudgePolicy()
+        #expect(nudges(&policy, old: old, new: .needsYou, mode: mode) == .needsYou)
     }
 
     @Test(arguments: [TimerMode.focus, .shortBreak])
     func focusAndShortBreakNeverNudge(mode: TimerMode) {
         var policy = AgentNudgePolicy()
-        #expect(!nudges(&policy, mode: mode))
+        #expect(nudges(&policy, mode: mode) == nil)
+        #expect(nudges(&policy, new: .needsYou, mode: mode) == nil)
     }
 
     @Test func noActiveSessionNeverNudges() {
         var policy = AgentNudgePolicy()
-        #expect(!nudges(&policy, active: false))
+        #expect(nudges(&policy, active: false) == nil)
+        #expect(nudges(&policy, new: .needsYou, active: false) == nil)
     }
 
     @Test(arguments: [
@@ -44,47 +52,61 @@ struct AgentNudgePolicyTests {
         (.working(sessions: 2), .working(sessions: 1)),
         (.stopped, .waiting),
         (.waiting, .waiting),
+        (.needsYou, .needsYou),
+        (.needsYou, .waiting),
+        (.needsYou, .working(sessions: 1)),
     ] as [(AgentState, AgentState)])
-    func onlyWorkingToWaitingIsANudge(old: AgentState, new: AgentState) {
+    func otherTransitionsStaySilent(old: AgentState, new: AgentState) {
         var policy = AgentNudgePolicy()
-        #expect(!nudges(&policy, old: old, new: new))
+        #expect(nudges(&policy, old: old, new: new) == nil)
     }
 
     @Test func severalWorkingSessionsEndingTogetherStillNudgeOnce() {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, old: .working(sessions: 3)))
+        #expect(nudges(&policy, old: .working(sessions: 3)) == .finished)
     }
 
     @Test func aSecondFinishWithinTheCooldownIsSuppressed() {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, at: now))
-        #expect(!nudges(&policy, at: now.addingTimeInterval(AgentNudgePolicy.cooldown - 1)))
+        #expect(nudges(&policy, at: now) == .finished)
+        #expect(nudges(&policy, at: now.addingTimeInterval(AgentNudgePolicy.cooldown - 1)) == nil)
     }
 
     @Test func aFinishAfterTheCooldownNudgesAgain() {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, at: now))
-        #expect(nudges(&policy, at: now.addingTimeInterval(AgentNudgePolicy.cooldown)))
+        #expect(nudges(&policy, at: now) == .finished)
+        #expect(nudges(&policy, at: now.addingTimeInterval(AgentNudgePolicy.cooldown)) == .finished)
     }
 
     @Test func aSuppressedFinishDoesNotExtendTheCooldown() {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, at: now))
-        #expect(!nudges(&policy, at: now.addingTimeInterval(40)))
+        #expect(nudges(&policy, at: now) == .finished)
+        #expect(nudges(&policy, at: now.addingTimeInterval(40)) == nil)
         // 60 s after the first nudge, not after the suppressed attempt.
-        #expect(nudges(&policy, at: now.addingTimeInterval(61)))
+        #expect(nudges(&policy, at: now.addingTimeInterval(61)) == .finished)
     }
 
     @Test func eachAgentHasItsOwnCooldown() {
         var policy = AgentNudgePolicy()
-        #expect(nudges(&policy, kind: .omp, at: now))
-        #expect(nudges(&policy, kind: .claudeCode, at: now.addingTimeInterval(1)))
+        #expect(nudges(&policy, kind: .omp, at: now) == .finished)
+        #expect(nudges(&policy, kind: .claudeCode, at: now.addingTimeInterval(1)) == .finished)
+    }
+
+    @Test func aFinishAndAPermissionRequestHaveIndependentCooldowns() {
+        var policy = AgentNudgePolicy()
+        #expect(nudges(&policy) == .finished)
+        #expect(nudges(&policy, old: .waiting, new: .needsYou, at: now.addingTimeInterval(5)) == .needsYou)
+        #expect(nudges(&policy, at: now.addingTimeInterval(60)) == .finished)
+        #expect(nudges(&policy, new: .needsYou, at: now.addingTimeInterval(64)) == nil)
+        #expect(nudges(&policy, new: .needsYou, at: now.addingTimeInterval(65)) == .needsYou)
     }
 
     @Test func aRefusedAttemptDuringFocusDoesNotStartACooldown() {
         var policy = AgentNudgePolicy()
-        #expect(!nudges(&policy, mode: .focus, at: now))
-        #expect(nudges(&policy, mode: .scrolling, at: now.addingTimeInterval(1)))
+        #expect(nudges(&policy, mode: .focus, at: now) == nil)
+        #expect(nudges(&policy, new: .needsYou, mode: .focus, at: now) == nil)
+        #expect(nudges(&policy, new: .needsYou, at: now.addingTimeInterval(1)) == .needsYou)
+        #expect(nudges(&policy, at: now.addingTimeInterval(2)) == .finished)
     }
 }
 
@@ -127,6 +149,32 @@ struct AgentNudgerTests {
         }
         #expect(model.pulse[.omp] == 1)
         #expect(model.pulse[.claudeCode] == nil)
+    }
+
+    @Test func aBlockedSessionNudgesOnceWithoutChangingTheTimerOrRewards() {
+        defer { scratch.cleanUp() }
+        engine.switchMode(to: .scrolling)
+        engine.start()
+        clock.now.addTimeInterval(120)
+        engine.tick()
+        feedback.reset()
+        let session = engine.session
+        let gamification = engine.gamification
+
+        let working = AgentState.working(sessions: 1)
+        let blocked = AgentStateReducer.reduce([], needsYouSessions: 1, now: clock.now)
+        nudger.handle(kind: .claudeCode, old: working, new: blocked)
+        nudger.handle(kind: .claudeCode, old: blocked, new: working)
+        nudger.handle(kind: .claudeCode, old: working, new: blocked)
+
+        #expect(feedback.events.count == 1)
+        guard case .agentNeedsYou(.claudeCode)? = feedback.events.first else {
+            Issue.record("Expected a Claude Code permission nudge, got \(feedback.events)")
+            return
+        }
+        #expect(model.pulse == [.claudeCode: 1])
+        #expect(engine.session == session)
+        #expect(engine.gamification == gamification)
     }
 
     @Test func aFinishDuringCoffeeOvertimeNudges() {

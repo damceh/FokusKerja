@@ -5,7 +5,9 @@ enum AgentStateReducer {
     /// A session whose file was last written longer ago than this is not live.
     static let liveWindow: TimeInterval = 600
 
-    static func reduce(_ snapshots: [AgentSessionSnapshot], now: Date) -> AgentState {
+    static func reduce(_ snapshots: [AgentSessionSnapshot], needsYouSessions: Int = 0, now: Date) -> AgentState {
+        if needsYouSessions > 0 { return .needsYou }
+
         let cutoff = now.addingTimeInterval(-liveWindow)
         let live = snapshots.filter { $0.modified > cutoff }
 

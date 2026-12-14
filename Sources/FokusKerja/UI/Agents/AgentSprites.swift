@@ -3,7 +3,7 @@ import SwiftUI
 /// The pixel art for each Agent's bot. Drafts, kept in one file on purpose:
 /// redrawing a bot means editing its rows below and nothing else.
 ///
-/// Keys: `o` outline, `b` body, `w` eye white, `k` pupil, `a` spark, `.` transparent.
+/// Keys: `o` outline, `b` body, `w` eye white, `k` pupil or open mouth, `a` spark or `!`, `.` transparent.
 enum AgentSprites {
     static func sprite(for kind: AgentKind, pose: AgentBotPose) -> PixelSprite {
         switch (kind, pose) {
@@ -11,11 +11,13 @@ enum AgentSprites {
         case (.omp, .workA): orbitWorkA
         case (.omp, .workB): orbitWorkB
         case (.omp, .done): orbitDone
+        case (.omp, .needsYou): orbitNeedsYou
         case (.omp, .stopped): orbitStopped
         case (.claudeCode, .sleep): emberSleep
         case (.claudeCode, .workA): emberWorkA
         case (.claudeCode, .workB): emberWorkB
         case (.claudeCode, .done): emberDone
+        case (.claudeCode, .needsYou): emberNeedsYou
         case (.claudeCode, .stopped): emberStopped
         }
     }
@@ -96,6 +98,21 @@ enum AgentSprites {
         "............",
     ])
 
+    private static let orbitNeedsYou = PixelSprite([
+        ".....aa....a",
+        ".....oo....a",
+        ".oooooooooo.",
+        ".obwwbbwwboa",
+        ".obwkbbkwbo.",
+        ".obbbbbbbbo.",
+        ".obbbkkbbbo.",
+        ".obbbkkbbbo.",
+        ".obbbbbbbbo.",
+        ".oooooooooo.",
+        "...o....o...",
+        "...oo..oo...",
+    ])
+
     private static let orbitStopped = PixelSprite([
         "............",
         ".....oo.....",
@@ -170,6 +187,21 @@ enum AgentSprites {
         ".oooooooooo.",
         "..oo....oo..",
         "............",
+        "............",
+    ])
+
+    private static let emberNeedsYou = PixelSprite([
+        "..o......o.a",
+        "..oo....oo.a",
+        ".oboooooobo.",
+        ".obwwbbwwboa",
+        ".obwkbbkwbo.",
+        ".obbbbbbbbo.",
+        ".obbbkkbbbo.",
+        ".obbbkkbbboo",
+        ".obbbbbbbboo",
+        ".oooooooooo.",
+        "..oo....oo..",
         "............",
     ])
 

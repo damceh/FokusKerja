@@ -1,17 +1,16 @@
 import Foundation
 
-/// Decides when an Agent finishing deserves a Nudge: it ended a turn while the user is
-/// scrolling or on a coffee break, and has not already tapped them in the last minute.
-///
-/// It reads state and never changes any: a Nudge is never a penalty, and the timer, XP and the
-/// Scrolling Pool are not its business.
 struct AgentNudgePolicy {
-    /// An Agent that finishes several quick turns in a row taps the user once.
     static let cooldown: TimeInterval = 60
 
-    private var lastNudge: [AgentKind: Date] = [:]
+    private struct CooldownKey: Hashable {
+        let kind: AgentKind
+        let reason: AgentNudgeReason
+    }
 
-    /// `true` when `old` → `new` is a Nudge; records it, so only call this once per transition.
+    private var lastNudge: [CooldownKey: Date] = [:]
+
+    /// Records an accepted Nudge, so call only once per transition.
     mutating func shouldNudge(
         kind: AgentKind,
         old: AgentState,
@@ -19,11 +18,21 @@ struct AgentNudgePolicy {
         mode: TimerMode,
         hasActiveSession: Bool,
         now: Date
-    ) -> Bool {
-        guard case .working = old, new == .waiting else { return false }
-        guard hasActiveSession, mode == .scrolling || mode == .coffee else { return false }
-        if let last = lastNudge[kind], now.timeIntervalSince(last) < Self.cooldown { return false }
-        lastNudge[kind] = now
-        return true
+    ) -> AgentNudgeReason? {
+        guard hasActiveSession, mode == .scrolling || mode == .coffee else { return nil }
+
+        let reason: AgentNudgeReason
+        if case .working = old, new == .waiting {
+            reason = .finished
+        } else if new == .needsYou, old != .needsYou {
+            reason = .needsYou
+        } else {
+            return nil
+        }
+
+        let key = CooldownKey(kind: kind, reason: reason)
+        if let last = lastNudge[key], now.timeIntervalSince(last) < Self.cooldown { return nil }
+        lastNudge[key] = now
+        return reason
     }
 }

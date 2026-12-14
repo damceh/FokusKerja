@@ -156,6 +156,21 @@ struct AgentStateReducerTests {
         #expect(reduce([]) == .asleep)
     }
 
+    @Test(arguments: [
+        (AgentActivity.working, AgentState.working(sessions: 1)),
+        (.finished, .waiting),
+        (.stopped, .stopped),
+    ] as [(AgentActivity, AgentState)])
+    func aBlockedSessionOutranksPassiveActivity(activity: AgentActivity, passive: AgentState) {
+        let snapshots = [snapshot(activity, age: 5)]
+        #expect(AgentStateReducer.reduce(snapshots, needsYouSessions: 1, now: now) == .needsYou)
+        #expect(AgentStateReducer.reduce(snapshots, needsYouSessions: 0, now: now) == passive)
+    }
+
+    @Test func blockedSessionsNeedNoTranscript() {
+        #expect(AgentStateReducer.reduce([], needsYouSessions: 2, now: now) == .needsYou)
+    }
+
     @Test func workingSessionsAreCounted() {
         #expect(reduce([snapshot(.working, age: 5), snapshot(.working, age: 60)]) == .working(sessions: 2))
     }

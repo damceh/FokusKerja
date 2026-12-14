@@ -5,5 +5,6 @@ enum AgentBotPose: CaseIterable {
     case workA
     case workB
     case done
+    case needsYou
     case stopped
 }

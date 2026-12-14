@@ -9,6 +9,7 @@ struct AgentPresentation: Equatable {
         case asleep
         case working
         case waiting
+        case needsYou
         case stopped
     }
 
@@ -22,6 +23,7 @@ struct AgentPresentation: Equatable {
         case .asleep: .asleep
         case .working: .working
         case .waiting: .waiting
+        case .needsYou: .needsYou
         case .stopped: .stopped
         }
     }
@@ -33,6 +35,7 @@ struct AgentPresentation: Equatable {
         case .asleep: "Asleep"
         case .working(let sessions): sessions > 1 ? "Working ×\(sessions)" : "Working"
         case .waiting: "Waiting for you"
+        case .needsYou: "Needs you"
         case .stopped: "Stopped"
         }
     }
@@ -42,6 +45,7 @@ struct AgentPresentation: Equatable {
         case .asleep: "\(name) is asleep"
         case .working(let sessions): sessions > 1 ? "\(name) is working in \(sessions) sessions" : "\(name) is working"
         case .waiting: "\(name) is waiting for you"
+        case .needsYou: "\(name) needs you"
         case .stopped: "\(name) stopped"
         }
     }
@@ -53,6 +57,7 @@ struct AgentPresentation: Equatable {
         case .asleep: .sleep
         case .working: animates && frame % 2 != 0 ? .workB : .workA
         case .waiting: .done
+        case .needsYou: .needsYou
         case .stopped: .stopped
         }
     }

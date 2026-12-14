@@ -19,6 +19,16 @@ struct AgentPresentationTests {
         #expect(view.stateText == text)
     }
 
+    @Test func needsYouHasItsOwnStaticPoseAndSpokenLabel() {
+        let blocked = presentation(.needsYou, kind: .claudeCode)
+        #expect(blocked.stateText == "Needs you")
+        #expect(blocked.accessibilityLabel == "Claude Code needs you")
+        #expect(blocked.mood != presentation(.waiting, kind: .claudeCode).mood)
+        #expect(blocked.isWorking == false)
+        #expect(blocked.pose(frame: 0, animates: false) == .needsYou)
+        #expect(blocked.pose(frame: 1, animates: true) == .needsYou)
+    }
+
     @Test func severalWorkingSessionsAreCountedInTheText() {
         #expect(presentation(.working(sessions: 2)).stateText == "Working ×2")
         #expect(presentation(.working(sessions: 3)).stateText == "Working ×3")
