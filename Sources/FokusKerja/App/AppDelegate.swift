@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let engine = TimerEngine(feedback: feedback)
         self.feedback = feedback
         self.engine = engine
-        let observer = AgentObserver(source: FileSystemSessionSource())
+        let observer = AgentObserver(source: FileSystemSessionSource(), hooks: FileSystemHookEventSource())
         let settings = AgentSettings(observer: observer)
         self.agentObserver = observer
         self.agentSettings = settings

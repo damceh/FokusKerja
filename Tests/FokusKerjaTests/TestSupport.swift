@@ -11,7 +11,11 @@ struct IdleAgents {
 
     init(defaults: UserDefaults) {
         let nowhere = URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")
-        observer = AgentObserver(source: FileSystemSessionSource(root: { _ in nowhere }), monitorsContinuously: false)
+        observer = AgentObserver(
+            source: FileSystemSessionSource(root: { _ in nowhere }),
+            hooks: StubHookEventSource(),
+            monitorsContinuously: false
+        )
         settings = AgentSettings(observer: observer, defaults: defaults)
     }
 }

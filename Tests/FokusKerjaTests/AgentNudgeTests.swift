@@ -268,6 +268,51 @@ struct AgentNudgeEndToEndTests {
         try FileManager.default.setAttributes([.modificationDate: clock.now], ofItemAtPath: file.path)
     }
 
+    @Test func permissionRequestAndToolUseDriveOneNudgeAndReturnToWorking() async throws {
+        defer { scratch.cleanUp() }
+        let home = FileManager.default.temporaryDirectory.appending(path: "fk-hook-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let projects = home.appending(path: ".claude/projects")
+        let events = home.appending(path: "Library/Application Support/FokusKerja/agent-events/claude")
+        try write(#"{"type":"assistant","message":{"role":"assistant","stop_reason":"tool_use"}}"#,
+                  to: projects.appending(path: "project/session-1.jsonl"))
+
+        let store = DailyStore(defaults: scratch.defaults, now: { clock.now })
+        let engine = TimerEngine(store: store, feedback: feedback, clock: { clock.now })
+        engine.switchMode(to: .scrolling)
+        engine.start()
+        feedback.reset()
+
+        let observer = AgentObserver(
+            source: FileSystemSessionSource(root: { _ in projects }),
+            hooks: FileSystemHookEventSource(root: events),
+            clock: { clock.now },
+            monitorsContinuously: false
+        )
+        let nudger = AgentNudger(engine: engine, feedback: feedback, model: model, clock: { clock.now })
+        observer.onTransition = { kind, old, new in nudger.handle(kind: kind, old: old, new: new) }
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .working(sessions: 1))
+        #expect(feedback.events.isEmpty)
+
+        try runClaudeHook(home: home, payload: #"{"session_id":"session-1","hook_event_name":"PermissionRequest"}"#)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .needsYou)
+        #expect(feedback.events.count == 1)
+        guard case .agentNeedsYou(.claudeCode)? = feedback.events.first else {
+            Issue.record("Expected a permission nudge for Claude Code")
+            return
+        }
+        #expect(model.pulse == [.claudeCode: 1])
+
+        try runClaudeHook(home: home, payload: #"{"session_id":"session-1","hook_event_name":"PostToolUse"}"#)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .working(sessions: 1))
+        #expect(feedback.events.count == 1)
+        #expect(model.pulse == [.claudeCode: 1])
+    }
+
     @Test func anOmpTurnEndingWhileScrollingNudgesOnceAndTheFirstReadDoesNot() async throws {
         defer { scratch.cleanUp() }
         let root = FileManager.default.temporaryDirectory.appending(path: "fk-nudge-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -283,6 +328,7 @@ struct AgentNudgeEndToEndTests {
 
         let observer = AgentObserver(
             source: FileSystemSessionSource(root: { _ in root }),
+            hooks: StubHookEventSource(),
             clock: { clock.now },
             monitorsContinuously: false
         )

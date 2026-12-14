@@ -25,6 +25,8 @@ final class AgentObserver {
     @ObservationIgnored var onTransition: (@MainActor (AgentKind, AgentState, AgentState) -> Void)?
 
     @ObservationIgnored private let source: SessionFileSource
+    @ObservationIgnored private let hooks: HookEventSource
+    @ObservationIgnored private var didPruneHooks = false
     @ObservationIgnored private let clock: () -> Date
     @ObservationIgnored private let monitorsContinuously: Bool
     @ObservationIgnored private var baselined: Set<AgentKind> = []
@@ -38,8 +40,14 @@ final class AgentObserver {
 
     /// - Parameter monitorsContinuously: `false` skips the file events and the poll timer, so
     ///   tests drive `refresh()` themselves.
-    init(source: SessionFileSource, clock: @escaping () -> Date = { .now }, monitorsContinuously: Bool = true) {
+    init(
+        source: SessionFileSource,
+        hooks: HookEventSource,
+        clock: @escaping () -> Date = { .now },
+        monitorsContinuously: Bool = true
+    ) {
         self.source = source
+        self.hooks = hooks
         self.clock = clock
         self.monitorsContinuously = monitorsContinuously
     }
@@ -62,7 +70,7 @@ final class AgentObserver {
             states[kind] = .asleep
         }
         restartMonitoring()
-        if isOn { requestRefresh() }
+        if isOn && monitorsContinuously { requestRefresh() }
     }
 
     // MARK: Refreshing
@@ -72,10 +80,14 @@ final class AgentObserver {
         let kinds = enabled
         guard !kinds.isEmpty else { return }
         let source = source
+        let hooks = hooks
+        let pruneHooks = kinds.contains(.claudeCode) && !didPruneHooks
+        if pruneHooks { didPruneHooks = true }
         let now = clock()
         let startedAt = generation
         let results = await Task.detached(priority: .utility) {
-            Self.scan(kinds: kinds, source: source, now: now)
+            if pruneHooks { hooks.prune(olderThan: now.addingTimeInterval(-24 * 60 * 60)) }
+            return Self.scan(kinds: kinds, source: source, hooks: hooks, now: now)
         }.value
         // `setEnabled` queued a fresh scan for whatever changed meanwhile.
         guard startedAt == generation else { return }
@@ -112,19 +124,29 @@ final class AgentObserver {
     }
 
     nonisolated private static func scan(
-        kinds: Set<AgentKind>, source: SessionFileSource, now: Date
+        kinds: Set<AgentKind>, source: SessionFileSource, hooks: HookEventSource, now: Date
     ) -> [AgentKind: AgentState] {
         var results: [AgentKind: AgentState] = [:]
         let cutoff = now.addingTimeInterval(-AgentStateReducer.liveWindow)
         for kind in kinds {
-            let snapshots = source.recentSessionFiles(for: kind, modifiedAfter: cutoff).map {
-                AgentSessionSnapshot(
-                    path: $0.url.path,
-                    modified: $0.modified,
-                    activity: activity(of: $0.url, kind: kind, source: source)
+            let events = kind == .claudeCode ? hooks.events(for: kind) : []
+            let hasRequests = events.contains { $0.kind.startsNeedsYou }
+            var transcriptModified: [String: Date] = [:]
+            let snapshots = source.recentSessionFiles(for: kind, modifiedAfter: cutoff).map { file in
+                if hasRequests {
+                    let id = file.url.deletingPathExtension().lastPathComponent
+                    transcriptModified[id] = max(transcriptModified[id] ?? .distantPast, file.modified)
+                }
+                return AgentSessionSnapshot(
+                    path: file.url.path,
+                    modified: file.modified,
+                    activity: activity(of: file.url, kind: kind, source: source)
                 )
             }
-            results[kind] = AgentStateReducer.reduce(snapshots, now: now)
+            let blocked = hasRequests
+                ? NeedsYouEvaluator.count(events: events, transcriptModified: transcriptModified, now: now)
+                : 0
+            results[kind] = AgentStateReducer.reduce(snapshots, needsYouSessions: blocked, now: now)
         }
         return results
     }
@@ -147,7 +169,13 @@ final class AgentObserver {
         stopMonitoring()
         guard monitorsContinuously, !enabled.isEmpty else { return }
 
-        let paths = enabled.map(\.sessionRoot.path)
+        var paths = enabled.map(\.sessionRoot.path)
+        if enabled.contains(.claudeCode), let directory = hooks.directory {
+            // If creation fails, passive observation and the periodic scan still work.
+            if (try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)) != nil {
+                paths.append(directory.path)
+            }
+        }
         eventStream = FileEventStream(paths: paths, latency: Self.eventLatency) { [weak self] in
             self?.requestRefresh()
         }

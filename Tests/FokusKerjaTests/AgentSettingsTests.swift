@@ -8,7 +8,11 @@ struct AgentSettingsTests {
 
     private func makeObserver() -> AgentObserver {
         let nowhere = URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")
-        return AgentObserver(source: FileSystemSessionSource(root: { _ in nowhere }), monitorsContinuously: false)
+        return AgentObserver(
+            source: FileSystemSessionSource(root: { _ in nowhere }),
+            hooks: StubHookEventSource(),
+            monitorsContinuously: false
+        )
     }
 
     @Test func everyAgentIsOffByDefaultAndNothingIsObserved() {

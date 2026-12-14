@@ -12,6 +12,16 @@ enum AgentKind: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    var hookEventsDirectory: URL? {
+        switch self {
+        case .omp: nil
+        case .claudeCode:
+            FileManager.default.homeDirectoryForCurrentUser.appending(
+                path: "Library/Application Support/FokusKerja/agent-events/claude", directoryHint: .isDirectory
+            )
+        }
+    }
+
     /// Folder the tool writes one transcript file per session into, one level of project
     /// folders deep.
     var sessionRoot: URL {

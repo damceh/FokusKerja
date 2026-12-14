@@ -252,9 +252,10 @@ private final class StubSessionSource: SessionFileSource, @unchecked Sendable {
 struct AgentObserverTests {
     private let clock = FakeClock(Date(timeIntervalSince1970: 1_800_000_000))
     private let source = StubSessionSource()
+    private let hooks = StubHookEventSource()
 
     private func makeObserver() -> AgentObserver {
-        AgentObserver(source: source, clock: { clock.now }, monitorsContinuously: false)
+        AgentObserver(source: source, hooks: hooks, clock: { clock.now }, monitorsContinuously: false)
     }
 
     private let working = [Fixture.omp(role: "assistant", stopReason: "toolUse")]
@@ -265,6 +266,8 @@ struct AgentObserverTests {
         await observer.refresh()
         #expect(AgentKind.allCases.allSatisfy { observer.states[$0] == .asleep })
         #expect(source.askedKinds().isEmpty)
+        #expect(hooks.askedKinds.isEmpty)
+        #expect(hooks.pruneDates.isEmpty)
     }
 
     @Test func enablingAnAgentPublishesItsState() async {
@@ -282,7 +285,78 @@ struct AgentObserverTests {
         observer.setEnabled(.omp, true)
         await observer.refresh()
         #expect(source.askedKinds() == [.omp])
+        #expect(hooks.askedKinds.isEmpty)
+        #expect(hooks.pruneDates.isEmpty)
         #expect(observer.states[.claudeCode] == .asleep)
+    }
+
+    @Test func aRequestBeatsWorkingUntilTheToolRunsAndOnlyTransitionsOnce() async {
+        source.set(.claudeCode, modified: clock.now, lines: [Fixture.claude(type: "user")])
+        let observer = makeObserver()
+        var transitions: [AgentState] = []
+        observer.onTransition = { _, _, new in transitions.append(new) }
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .working(sessions: 1))
+
+        hooks.set(.permissionRequest, at: clock.now)
+        await observer.refresh()
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .needsYou)
+        #expect(transitions == [.needsYou])
+
+        hooks.set(.postToolUse, at: clock.now)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .working(sessions: 1))
+        #expect(transitions == [.needsYou, .working(sessions: 1)])
+        #expect(hooks.askedKinds == [.claudeCode])
+    }
+
+    @Test func aRequestAtBaselineIsSilentAndExpiresWithoutATranscript() async {
+        hooks.set(.elicitation, at: clock.now)
+        let observer = makeObserver()
+        var transitions: [AgentState] = []
+        observer.onTransition = { _, _, new in transitions.append(new) }
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .needsYou)
+        #expect(transitions.isEmpty)
+
+        clock.now.addTimeInterval(600)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .asleep)
+        #expect(transitions == [.asleep])
+    }
+
+    @Test func onlyTheMatchingTranscriptClearsARequest() async {
+        hooks.set(.permissionRequest, sessionID: "session-1", at: clock.now)
+        clock.now.addTimeInterval(3)
+        source.set(.claudeCode, name: "other.jsonl", modified: clock.now, lines: [Fixture.claude(type: "user")])
+        let observer = makeObserver()
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .needsYou)
+
+        source.set(.claudeCode, name: "session-1.jsonl", modified: clock.now, lines: [Fixture.claude(type: "user")])
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .working(sessions: 2))
+    }
+
+    @Test func hookPruningRunsOnceOnFirstClaudeScan() async {
+        let observer = makeObserver()
+        observer.setEnabled(.omp, true)
+        await observer.refresh()
+        #expect(hooks.pruneDates.isEmpty)
+
+        let cutoff = clock.now.addingTimeInterval(-86400)
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        observer.setEnabled(.claudeCode, false)
+        clock.now.addTimeInterval(20)
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(hooks.pruneDates == [cutoff])
+        #expect(hooks.askedKinds == [.claudeCode])
     }
 
     @Test func theBaselineIsNotReportedAsATransition() async {
@@ -429,7 +503,11 @@ struct FileSystemSessionSourceTests {
         let message = #"{"type":"message","message":{"role":"assistant","stopReason":"stop","content":"\#(big)"}}"#
         try write(message + "\n" + Fixture.ompToolStart + "\n", to: root.appending(path: "p/s.jsonl"), modified: Date())
 
-        let observer = AgentObserver(source: FileSystemSessionSource(root: { _ in root }), monitorsContinuously: false)
+        let observer = AgentObserver(
+            source: FileSystemSessionSource(root: { _ in root }),
+            hooks: StubHookEventSource(),
+            monitorsContinuously: false
+        )
         observer.setEnabled(.omp, true)
         await observer.refresh()
         #expect(observer.states[.omp] == .waiting)
