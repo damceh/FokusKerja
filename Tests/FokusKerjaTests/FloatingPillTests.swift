@@ -14,7 +14,15 @@ struct FloatingPanelControllerTests {
     }
 
     private func makeController(animates: Bool = false, onExpand: @escaping () -> Void = {}) -> FloatingPanelController {
-        FloatingPanelController(engine: engine, defaults: scratch.defaults, animates: animates, onExpand: onExpand)
+        let agents = IdleAgents(defaults: scratch.defaults)
+        return FloatingPanelController(
+            engine: engine,
+            agentObserver: agents.observer,
+            agentSettings: agents.settings,
+            defaults: scratch.defaults,
+            animates: animates,
+            onExpand: onExpand
+        )
     }
 
     // MARK: Without animation (the visibility logic itself)

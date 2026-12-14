@@ -21,10 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let engine = TimerEngine(feedback: feedback)
         self.feedback = feedback
         self.engine = engine
-        self.pillController = FloatingPanelController(engine: engine)
         let observer = AgentObserver(source: FileSystemSessionSource())
+        let settings = AgentSettings(observer: observer)
         self.agentObserver = observer
-        self.agentSettings = AgentSettings(observer: observer)
+        self.agentSettings = settings
+        self.pillController = FloatingPanelController(engine: engine, agentObserver: observer, agentSettings: settings)
         super.init()
     }
 

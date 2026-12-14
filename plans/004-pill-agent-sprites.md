@@ -1,6 +1,6 @@
 # 004 — Show up to two Agent Bots in the Pill without moving anything
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 3411a5f
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities (new feature, UI; static poses only, no loops)

@@ -15,6 +15,8 @@ final class FloatingPanelController {
     @ObservationIgnored var onExpand: () -> Void
 
     @ObservationIgnored private let engine: TimerEngine
+    @ObservationIgnored private let agentObserver: AgentObserver
+    @ObservationIgnored private let agentSettings: AgentSettings
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let animates: Bool
     @ObservationIgnored private let entrance = PillEntranceModel()
@@ -25,11 +27,15 @@ final class FloatingPanelController {
 
     init(
         engine: TimerEngine,
+        agentObserver: AgentObserver,
+        agentSettings: AgentSettings,
         defaults: UserDefaults = .standard,
         animates: Bool = true,
         onExpand: @escaping () -> Void = {}
     ) {
         self.engine = engine
+        self.agentObserver = agentObserver
+        self.agentSettings = agentSettings
         self.defaults = defaults
         self.animates = animates
         self.onExpand = onExpand
@@ -128,6 +134,8 @@ final class FloatingPanelController {
             onDragEnded: { [weak self] in self?.dragAnchor = nil }
         )
         .environment(engine)
+        .environment(agentObserver)
+        .environment(agentSettings)
         panel.contentView = NSHostingView(rootView: rootView)
         self.panel = panel
 

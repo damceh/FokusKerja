@@ -37,6 +37,9 @@ struct PillTrailingSlot: View {
             }
         }
         .frame(width: Self.width, height: 24, alignment: .trailing)
+        .overlay(alignment: .leading) {
+            PillAgentBots(isOvertime: isOvertime, isHovering: isHovering)
+        }
         .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isHovering)
         .adaptiveAnimation(SpringCurves.stateChange, value: isOvertime)
     }

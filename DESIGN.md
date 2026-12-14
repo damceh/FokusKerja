@@ -111,6 +111,8 @@ typography:
 
 * **Zero-Layout-Shift Hover Rule:** The left/center text stack next to the `6 pt` status dot is **locked to 2 lines in all states** (`15 pt` timer on top; `10 pt` mode/multiplier/XP sub-label on bottom). On pointer hover, only the right slot crossfades (`150ms`) between the `16 pt` mini progress ring and the three `24 × 24 pt` quick-action buttons (`Pause`, `Stop`, `Expand`)—never shifting the timer numerals.
 
+* **Agent Bot Zone:** inside the existing `80 pt` trailing slot, on the side away from the progress ring, only for enabled Agents that are not asleep. Bots are `24 × 24 pt` (`cell = 2`) with a `4 pt` gap: two fit beside the `20 pt` ring (`60 pt` free). In overtime the `59 pt` Focus button leaves `21 pt`, so only one bot is shown (waiting for you, then working, then stopped) and it steps `8 pt` left into the empty space before the slot, clear of both the button and the subtitle. Bots are static: a working bot holds its first frame, a pose change is a `0.15 s` crossfade, and a bot appearing or leaving scales from `0.9` with `state-change` (a plain fade under Reduce Motion). They fade out while the hover controls are showing, are never hit targets, and never change the pill's size or text stack.
+
 ```
 spacing:
   gap-xs: 4pt
