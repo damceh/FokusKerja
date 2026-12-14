@@ -1,6 +1,6 @@
 # 005 — Nudge when an Agent finishes while Scrolling or Coffee is running
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 3411a5f
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities (the product payoff of the feature; one rare motion)

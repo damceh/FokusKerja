@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Watches omp and Claude Code. Observes nothing until an Agent is enabled.
     let agentObserver: AgentObserver
     let agentSettings: AgentSettings
+    let agentNudges = AgentNudgeModel()
+    private var agentNudger: AgentNudger?
     let popoverVisibility = PopoverVisibility()
 
     private var statusItemController: StatusItemController?
@@ -25,7 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = AgentSettings(observer: observer)
         self.agentObserver = observer
         self.agentSettings = settings
-        self.pillController = FloatingPanelController(engine: engine, agentObserver: observer, agentSettings: settings)
+        self.pillController = FloatingPanelController(
+            engine: engine,
+            agentObserver: observer,
+            agentSettings: settings,
+            agentNudges: agentNudges
+        )
         super.init()
     }
 
@@ -42,8 +49,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         pillController.onExpand = { [weak popover] in popover?.show() }
 
+        let nudger = AgentNudger(engine: engine, feedback: feedback, model: agentNudges)
+        agentObserver.onTransition = { kind, old, new in nudger.handle(kind: kind, old: old, new: new) }
+
         statusItemController = statusItem
         popoverController = popover
+        agentNudger = nudger
         statusItem.start()
         feedback.prepare()
     }
@@ -59,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         .environment(engine)
         .environment(agentObserver)
         .environment(agentSettings)
+        .environment(agentNudges)
         .environment(popoverVisibility)
         let hosting = NSHostingView(rootView: root)
         // The panel is sized explicitly; the hosting view must not impose its own limits.

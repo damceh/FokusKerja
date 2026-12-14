@@ -19,6 +19,7 @@ struct FloatingPanelControllerTests {
             engine: engine,
             agentObserver: agents.observer,
             agentSettings: agents.settings,
+            agentNudges: agents.nudges,
             defaults: scratch.defaults,
             animates: animates,
             onExpand: onExpand

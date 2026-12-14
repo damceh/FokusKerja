@@ -184,6 +184,7 @@ motion:
   agent-bot-loop: 0.25s per frame, hard swap (no easing), only while the popover is open, the Agent is working and Reduce Motion is off
   agent-bot-crossfade: 0.15s easeInOut (hover-crossfade), when an Agent's mood changes
   agents-strip: drawer-reveal spring when the first Agent is turned on or the last is turned off
+  agent-nudge-hop: 2 x (0.12s up + 0.12s down), 4pt, cubic, once per Nudge, none under Reduce Motion
 
 ```
 
@@ -203,6 +204,7 @@ Optional pixel characters that show whether a coding agent is working or waiting
 * **Poses:** `sleep` (no live session), `workA` / `workB` (working; they differ in pupils, spark position and a one-cell bob), `done` (waiting for you; a smile and sparks), `stopped` (the last turn errored).
 * **Drawer switches:** one row under the stepper rows: the two Agents side by side (sleeping bot, name, switch), then a one-line caption. Steppers are `24 pt` rows with `4 pt` gaps.
 * **Popover strip:** `52 pt` tall card (`Graphite.card`, `8 pt` radius) between the mode grid and the drawer, one equal column per enabled Agent: bot, name (`labelMD`), state (`statusMicro`, `Working ×2` when several sessions work). Absent when no Agent is enabled.
+* **Nudge:** when an Agent ends its turn while a Scrolling or Coffee session is running (at most once a minute per Agent), its bot hops twice in the pill and the popover (`4 pt`, about half a second) and the app plays `Tink` and posts one notification. It never changes the timer, XP or the Scrolling Pool, and there is no hop under Reduce Motion.
 * **Motion:** the working loop runs only while the popover is visible; a mood change crossfades in `0.15 s`; Reduce Motion pins a working bot to `workA`. There is no loop in the pill.
 
 ## Break-UI & Edge Case Guardrails

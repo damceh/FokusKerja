@@ -7,6 +7,7 @@ import Foundation
 struct IdleAgents {
     let observer: AgentObserver
     let settings: AgentSettings
+    let nudges = AgentNudgeModel()
 
     init(defaults: UserDefaults) {
         let nowhere = URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")
@@ -27,6 +28,7 @@ final class RecordingFeedback: FeedbackService {
     private(set) var events: [FeedbackEvent] = []
     override func prepare() {}
     override func send(_ event: FeedbackEvent) { events.append(event) }
+    func reset() { events.removeAll() }
 }
 
 /// A throwaway `UserDefaults` domain, removed by `cleanUp()`.

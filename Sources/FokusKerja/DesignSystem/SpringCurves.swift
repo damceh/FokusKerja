@@ -23,6 +23,11 @@ enum SpringCurves {
     /// open. Four frames a second reads as "thinking" without drawing the eye.
     static let agentBotFrameInterval: TimeInterval = 0.25
 
+    /// Nudge: a bot hops twice (up and down each time) when its Agent finishes while the user is
+    /// scrolling or on a break. Four legs of `nudgeHopDuration` make about half a second.
+    static let nudgeHopDuration: TimeInterval = 0.12
+    static let nudgeHopHeight: CGFloat = 4
+
     static let pressScale: CGFloat = 0.97
     static let reducedPressOpacity: Double = 0.7
 

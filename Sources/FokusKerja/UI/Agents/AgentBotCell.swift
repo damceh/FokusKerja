@@ -7,6 +7,7 @@ struct AgentBotCell: View {
     var body: some View {
         HStack(spacing: Graphite.gapSM) {
             AgentBotStage(presentation: presentation, cell: 3)
+                .nudgeHop(for: presentation.kind)
             VStack(alignment: .leading, spacing: 0) {
                 Text(presentation.name)
                     .font(Graphite.Typography.labelMD)

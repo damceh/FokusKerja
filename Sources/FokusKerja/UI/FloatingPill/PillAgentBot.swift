@@ -16,6 +16,7 @@ struct PillAgentBot: View {
         }
         .frame(width: Self.size, height: Self.size)
         .adaptiveAnimation(SpringCurves.hoverCrossfade, value: presentation.mood)
+        .nudgeHop(for: presentation.kind)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(presentation.accessibilityLabel)
     }

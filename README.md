@@ -45,7 +45,8 @@ how much time goes to scrolling.
   top while you work.
 - **Agent Bots (optional).** Small pixel characters show whether omp or Claude Code is working or
   waiting for you. It is off until you turn it on in the settings drawer, reads only the kind of the
-  last entry in the agent's own session file, and never stores or shows conversation text.
+  last entry in the agent's own session file, and never stores or shows conversation text. If an agent finishes while you are scrolling or on a coffee
+  break, it taps you once (a hop, a sound and a notification), without touching your timer or XP.
 - **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
   access, no telemetry. Everything is stored locally.
 

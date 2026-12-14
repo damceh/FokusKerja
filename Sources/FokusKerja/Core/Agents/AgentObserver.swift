@@ -20,7 +20,7 @@ final class AgentObserver {
     private(set) var enabled: Set<AgentKind> = []
 
     /// Called when an Agent's state changes after its baseline. Never for the baseline itself.
-    @ObservationIgnored var onTransition: ((AgentKind, AgentState, AgentState) -> Void)?
+    @ObservationIgnored var onTransition: (@MainActor (AgentKind, AgentState, AgentState) -> Void)?
 
     @ObservationIgnored private let source: SessionFileSource
     @ObservationIgnored private let clock: () -> Date
