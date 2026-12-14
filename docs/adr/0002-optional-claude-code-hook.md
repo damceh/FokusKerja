@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Learn when Claude Code needs permission through an optional hook the user approves

@@ -91,20 +91,27 @@ enum ClaudeSettingsEditor {
         let installed = try validated(result)
         guard added.allSatisfy({ name in
             installed.events.first { $0.member.key == name }?.groups.contains(where: containsHook) == true
-        }), try stripping(installed, only: added).utf8.elementsEqual(text.utf8) else {
+        }), try stripping(installed, only: added).text.utf8.elementsEqual(text.utf8) else {
             throw EditError.validationFailed("install round trip")
         }
         return Installation(text: result, additions: changes.map(\.replacement))
     }
 
     static func removing(from text: String) throws -> String {
-        try stripping(Document(text), only: nil)
+        try stripping(Document(text), only: nil).text
     }
 
-    private static func stripping(_ document: Document, only names: Set<String>?) throws -> String {
+    static func removalBlocks(in text: String) throws -> [String] {
+        let document = try Document(text)
+        return try stripping(document, only: nil).changes.map {
+            String(decoding: document.bytes[$0.range], as: UTF8.self)
+        }
+    }
+
+    private static func stripping(_ document: Document, only names: Set<String>?) throws -> (text: String, changes: [Change]) {
         guard let hookIndex = document.members.firstIndex(where: { $0.key == "hooks" }),
               var expectedHooks = document.object["hooks"] as? Object else {
-            return String(decoding: document.bytes, as: UTF8.self)
+            return (String(decoding: document.bytes, as: UTF8.self), [])
         }
         var changes: [Change] = []
         var removedFields: Set<Int> = []
@@ -148,7 +155,7 @@ enum ClaudeSettingsEditor {
         guard NSDictionary(dictionary: expected).isEqual(checked.object) else {
             throw EditError.validationFailed("unrelated settings changed")
         }
-        return result
+        return (result, changes)
     }
 
     private static func validated(_ text: String) throws -> Document {

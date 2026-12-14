@@ -47,6 +47,8 @@ struct ClaudeSettingsEditorTests {
             withoutInsertions.removeSubrange(range)
         }
         #expect(withoutInsertions.utf8.elementsEqual(original.utf8))
+        let removals = try Editor.removalBlocks(in: result.text)
+        #expect(removals.joined().utf8.elementsEqual(result.additions.joined().utf8))
         let again = try install(result.text)
         #expect(again.text.utf8.elementsEqual(result.text.utf8))
         #expect(again.additions.isEmpty)

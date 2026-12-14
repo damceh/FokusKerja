@@ -43,10 +43,20 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
-- **Agent Bots (optional).** Small pixel characters show whether omp or Claude Code is working or
-  waiting for you. It is off until you turn it on in the settings drawer, reads only the kind of the
-  last entry in the agent's own session file, and never stores or shows conversation text. If an agent finishes while you are scrolling or on a coffee
-  break, it taps you once (a hop, a sound and a notification), without touching your timer or XP.
+- **Agent Bots (optional).** Turn on omp or Claude Code in **Quotas & Durations** to see when
+  it's working or waiting for you. FokusKerja checks the last entry type in session files and
+  never stores or shows conversation text. A finished turn during Scrolling or Coffee gets a
+  hop, a sound and a notification, without changing your timer or XP.
+  - **Needs you** is available for Claude Code only. When you enable Claude Code, choose
+    **Not now** to keep passive status, or **Show changes** to review seven asynchronous hooks.
+    Only **Add hook** backs up and edits `~/.claude/settings.json` and installs `claude-hook.sh`
+    in `~/Library/Application Support/FokusKerja/`. The script records just the last event name,
+    session ID and time per session in `agent-events/claude/` there.
+  - A permission request or form changes the bot's pose and gets its own nudge during Scrolling
+    or Coffee. It clears when Claude resumes or after ten minutes. To disconnect, open the drawer
+    with Claude Code enabled, choose **Remove hook** and confirm. This backs up the file again
+    and removes only FokusKerja's entries. The three newest backups stay next to `settings.json`;
+    the script stays in the app's folder. Turning off the bot alone doesn't remove the hook.
 - **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
   access, no telemetry. Everything is stored locally.
 

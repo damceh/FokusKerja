@@ -12,6 +12,8 @@ struct QuotasDrawerView: View {
     let maximumRowsHeight: CGFloat
 
     @State private var rowsHeight: CGFloat = 0
+    @State private var revealHook = false
+    @Environment(ClaudeHookStatus.self) private var status
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,19 +41,31 @@ struct QuotasDrawerView: View {
             .accessibilityLabel("Quotas and durations")
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    QuotaRows()
-                    Rectangle()
-                        .fill(Graphite.hairline)
-                        .frame(height: Graphite.hairlineWidth)
-                    AgentToggleRows(onSetAgent: onSetAgent)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        QuotaRows()
+                        Rectangle()
+                            .fill(Graphite.hairline)
+                            .frame(height: Graphite.hairlineWidth)
+                        AgentToggleRows(isExpanded: isExpanded) { kind, enabled in
+                            revealHook = kind == .claudeCode && enabled
+                            onSetAgent(kind, enabled)
+                        } scrollToActions: {
+                            proxy.scrollTo(ClaudeHookControls.anchor, anchor: .bottom)
+                        }
+                    }
+                    .padding(.horizontal, Graphite.popoverPadding + 2)
+                    .padding(.top, 2)
+                    .padding(.bottom, 12)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
                 }
-                .padding(.horizontal, Graphite.popoverPadding + 2)
-                .padding(.top, 2)
-                .padding(.bottom, 12)
-                .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                .onChange(of: status.phase) { old, phase in
+                    guard isExpanded, phase != .unavailable, revealHook || old != .unavailable else { return }
+                    proxy.scrollTo(ClaudeHookControls.anchor, anchor: .bottom)
+                    revealHook = false
+                }
             }
             // Short content never bounces; taller content scrolls, and the indicator flashes
             // as the drawer opens so the extra rows are not a secret.
@@ -59,9 +73,9 @@ struct QuotasDrawerView: View {
             .scrollIndicatorsFlash(trigger: isExpanded)
             .frame(height: isExpanded ? min(rowsHeight, maximumRowsHeight) : 0, alignment: .top)
             .clipped()
-                .opacity(isExpanded ? 1 : 0)
-                .disabled(!isExpanded)
-                .accessibilityHidden(!isExpanded)
+            .opacity(isExpanded ? 1 : 0)
+            .disabled(!isExpanded)
+            .accessibilityHidden(!isExpanded)
         }
     }
 }

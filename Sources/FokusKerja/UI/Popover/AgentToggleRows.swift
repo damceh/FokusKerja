@@ -4,10 +4,16 @@ import SwiftUI
 /// until the user turns it on, and the caption says exactly what is read.
 struct AgentToggleRows: View {
     @Environment(AgentSettings.self) private var settings
+    @Environment(ClaudeHookStatus.self) private var status
+    @Environment(PopoverVisibility.self) private var visibility
 
+    let isExpanded: Bool
     let onSetAgent: (AgentKind, Bool) -> Void
+    let scrollToActions: () -> Void
 
     var body: some View {
+        let enabled = settings.enabled.contains(.claudeCode)
+        let open = isExpanded && visibility.isVisible
         VStack(alignment: .leading, spacing: 4) {
             Text("Agent Bots (optional)")
                 .font(Graphite.Typography.statusMicro)
@@ -26,10 +32,25 @@ struct AgentToggleRows: View {
                 }
             }
 
-            Text("Reads only working or finished, never conversation text.")
+            Text("Reads agent activity, never stores conversation text.")
                 .font(Graphite.Typography.statusMicro)
                 .foregroundStyle(Graphite.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if !settings.enabled.isEmpty {
+                Text(#""Needs you" is available for Claude Code only."#)
+                    .font(Graphite.Typography.statusMicro)
+                    .foregroundStyle(Graphite.textTertiary)
+            }
+
+            if enabled && open {
+                ClaudeHookControls(scrollToActions: scrollToActions)
+                    .padding(.bottom, Graphite.gapSM)
+                    .id(ClaudeHookControls.anchor)
+            }
+        }
+        .task(id: enabled && open) {
+            await status.update(claudeEnabled: enabled, drawerOpen: open)
         }
     }
 }

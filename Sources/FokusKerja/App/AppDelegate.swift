@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let agentObserver: AgentObserver
     let agentSettings: AgentSettings
     let agentNudges = AgentNudgeModel()
+    let claudeHookStatus = ClaudeHookStatus()
     private var agentNudger: AgentNudger?
     let popoverVisibility = PopoverVisibility()
 
@@ -57,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         agentNudger = nudger
         statusItem.start()
         feedback.prepare()
+        Task { await claudeHookStatus.refreshScriptAtLaunch() }
     }
 
     // MARK: Popover and pill
@@ -70,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         .environment(engine)
         .environment(agentObserver)
         .environment(agentSettings)
+        .environment(claudeHookStatus)
         .environment(agentNudges)
         .environment(popoverVisibility)
         let hosting = NSHostingView(rootView: root)
