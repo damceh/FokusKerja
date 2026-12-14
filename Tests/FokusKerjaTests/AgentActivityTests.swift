@@ -23,6 +23,14 @@ private enum Fixture {
 
     static func claudeMeta(_ type: String) -> String { #"{"type":"\#(type)"}"# }
 
+    static func claudeUser(_ content: String) -> String {
+        #"{"type":"user","message":{"role":"user","content":"\#(content)"}}"#
+    }
+
+    static let claudeToolResult = #"{"type":"user","message":{"role":"user","content":[{"type":"tool_result"}]}}"#
+    static let claudeClear = claudeUser("<command-name>/clear</command-name>")
+    static let claudeCaveat = claudeUser("<local-command-caveat>x</local-command-caveat>")
+
     static func data(_ lines: [String]) -> Data {
         Data((lines.joined(separator: "\n") + "\n").utf8)
     }
@@ -109,6 +117,28 @@ struct TailClassifierTests {
         #expect(claude(lines) == .finished)
     }
 
+    @Test(arguments: [
+        "<command-name>/clear</command-name>",
+        "<local-command-caveat>x</local-command-caveat>",
+        "<local-command-stdout>x</local-command-stdout>",
+    ])
+    func claudeLocalCommandsAreNotATurn(content: String) {
+        let command = Fixture.claudeUser(content)
+        #expect(claude([command]) == nil)
+        #expect(claude([Fixture.claude(type: "assistant", stopReason: "end_turn"), command]) == .finished)
+        #expect(claude([Fixture.claude(type: "assistant", stopReason: "tool_use"), command]) == .working)
+    }
+
+    @Test(arguments: [
+        Fixture.claudeUser("<command-message>init</command-message>"),
+        Fixture.claudeUser("a plain prompt"),
+        Fixture.claudeToolResult,
+    ])
+    func claudePromptsAndToolResultsStartOrContinueATurn(entry: String) {
+        #expect(claude([entry]) == .working)
+        #expect(claude([Fixture.claude(type: "assistant", stopReason: "end_turn"), entry]) == .working)
+    }
+
     @Test func aTailWithNoMessageIsUnknown() {
         #expect(omp([Fixture.ompToolStart, Fixture.ompUsage]) == nil)
         #expect(claude([Fixture.claudeMeta("last-prompt")]) == nil)
@@ -183,6 +213,11 @@ struct AgentStateReducerTests {
         #expect(reduce([snapshot(nil, age: 5)]) == .working(sessions: 1))
     }
 
+    @Test func anIdleSessionIsNotWorkingAndHidesNothing() {
+        #expect(reduce([snapshot(.idle, age: 5)]) == .asleep)
+        #expect(reduce([snapshot(.idle, age: 5), snapshot(.finished, age: 30)]) == .waiting)
+    }
+
     @Test func finishedWithNothingWorkingIsWaiting() {
         #expect(reduce([snapshot(.finished, age: 30)]) == .waiting)
     }
@@ -218,14 +253,16 @@ struct AgentStateReducerTests {
 
 /// Serves session files from memory and records which kinds it was asked about.
 private final class StubSessionSource: SessionFileSource, @unchecked Sendable {
-    struct Entry { var modified: Date; var tail: Data }
+    struct Entry { var modified: Date; var tail: Data; var startedMidFile: Bool }
 
     private let lock = NSLock()
     private var entries: [AgentKind: [String: Entry]] = [:]
     private var asked: Set<AgentKind> = []
 
-    func set(_ kind: AgentKind, name: String = "a.jsonl", modified: Date, lines: [String]) {
-        lock.withLock { entries[kind, default: [:]][name] = Entry(modified: modified, tail: Fixture.data(lines)) }
+    func set(_ kind: AgentKind, name: String = "a.jsonl", modified: Date, lines: [String], startedMidFile: Bool = false) {
+        lock.withLock {
+            entries[kind, default: [:]][name] = Entry(modified: modified, tail: Fixture.data(lines), startedMidFile: startedMidFile)
+        }
     }
 
     func askedKinds() -> Set<AgentKind> { lock.withLock { asked } }
@@ -243,7 +280,7 @@ private final class StubSessionSource: SessionFileSource, @unchecked Sendable {
         lock.withLock {
             let kind = AgentKind(rawValue: url.deletingLastPathComponent().lastPathComponent)
             guard let kind, let entry = entries[kind]?[url.lastPathComponent] else { return nil }
-            return (entry.tail, false)
+            return (entry.tail, entry.startedMidFile)
         }
     }
 }
@@ -272,6 +309,36 @@ struct AgentObserverTests {
 
     @Test func enablingAnAgentPublishesItsState() async {
         source.set(.omp, modified: clock.now, lines: working)
+        let observer = makeObserver()
+        observer.setEnabled(.omp, true)
+        await observer.refresh()
+        #expect(observer.states[.omp] == .working(sessions: 1))
+    }
+
+    @Test(arguments: [
+        (AgentKind.omp, [Fixture.ompToolStart, Fixture.ompUsage]),
+        (.claudeCode, [Fixture.claudeMeta("last-prompt"), Fixture.claudeMeta("session-owner")]),
+        (.claudeCode, [Fixture.claudeCaveat, Fixture.claudeClear]),
+    ] as [(AgentKind, [String])])
+    func aSessionWithoutATurnYetIsNotWorking(kind: AgentKind, lines: [String]) async {
+        source.set(kind, modified: clock.now, lines: lines)
+        let observer = makeObserver()
+        observer.setEnabled(kind, true)
+        await observer.refresh()
+        #expect(observer.states[kind] == .asleep)
+    }
+
+    @Test func aLocalCommandAfterAFinishedTurnKeepsTheSessionFinished() async {
+        let lines = [Fixture.claude(type: "assistant", stopReason: "end_turn"), Fixture.claudeCaveat, Fixture.claudeClear]
+        source.set(.claudeCode, modified: clock.now, lines: lines)
+        let observer = makeObserver()
+        observer.setEnabled(.claudeCode, true)
+        await observer.refresh()
+        #expect(observer.states[.claudeCode] == .waiting)
+    }
+
+    @Test func aTailTooShortToShowAMessageStillCountsAsWorking() async {
+        source.set(.omp, modified: clock.now, lines: [Fixture.ompUsage], startedMidFile: true)
         let observer = makeObserver()
         observer.setEnabled(.omp, true)
         await observer.refresh()

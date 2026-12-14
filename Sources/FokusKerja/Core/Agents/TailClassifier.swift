@@ -60,9 +60,17 @@ enum TailClassifier {
             default: return .working
             }
         case "user":
-            return .working
+            return isLocalCommand(entry) ? nil : .working
         default:
             return nil
         }
+    }
+
+    /// Built-in commands (`/clear`, `/model`, `/plugin`) log user entries that never reach the
+    /// model. Commands that run a prompt, such as skills, are logged as `<command-message>` and
+    /// still start a turn.
+    private static func isLocalCommand(_ entry: [String: Any]) -> Bool {
+        guard let content = (entry["message"] as? [String: Any])?["content"] as? String else { return false }
+        return content.hasPrefix("<command-name>") || content.hasPrefix("<local-command-")
     }
 }

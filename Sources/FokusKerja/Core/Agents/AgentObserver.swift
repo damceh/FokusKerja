@@ -157,8 +157,8 @@ final class AgentObserver {
             if let activity = TailClassifier.classify(data, as: kind, startedMidFile: startedMidFile) {
                 return activity
             }
-            // The whole file was read; a bigger tail cannot show more.
-            if !startedMidFile { return nil }
+            // The whole file was read and holds no message, so no turn has started.
+            if !startedMidFile { return .idle }
         }
         return nil
     }

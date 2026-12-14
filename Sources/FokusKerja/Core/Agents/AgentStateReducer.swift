@@ -11,7 +11,8 @@ enum AgentStateReducer {
         let cutoff = now.addingTimeInterval(-liveWindow)
         let live = snapshots.filter { $0.modified > cutoff }
 
-        // A live file with an unreadable tail is still being written, so it counts as working.
+        // A live file whose last message is out of reach (one entry larger than the biggest tail
+        // read) counts as working. An `.idle` session matches none of the cases below.
         let working = live.filter { $0.activity == .working || $0.activity == nil }.count
         if working > 0 { return .working(sessions: working) }
 

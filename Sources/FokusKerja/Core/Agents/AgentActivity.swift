@@ -7,4 +7,6 @@ enum AgentActivity: Equatable, Sendable {
     case finished
     /// The last turn ended with an error or was cut off.
     case stopped
+    /// The whole file holds no turn yet: only setup entries or local commands such as `/clear`.
+    case idle
 }
