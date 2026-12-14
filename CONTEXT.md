@@ -74,7 +74,7 @@ One live conversation or process of an Agent. An Agent can have several at once;
 _Avoid_: Chat, run, instance
 
 **Agent State**:
-What an Agent is doing, summarised over all its Agent Sessions: Asleep (none live), Working (any session mid-turn), Waiting for you (a turn just ended and nothing is working), or Stopped (the last turn errored or was aborted).
+What an Agent is doing, summarised over all its Agent Sessions: Asleep (none live), Working (any session mid-turn), Waiting for you (a turn just ended and nothing is working), Needs you (a session is blocked on the user, such as a permission prompt; Claude Code only, and only with the Agent Hook), or Stopped (the last turn errored or was aborted).
 _Avoid_: Status, mode (a mode is Focus, Coffee, Scrolling, Short Break)
 
 **Agent Bot**:
@@ -84,4 +84,8 @@ _Avoid_: Mascot, pet, avatar
 **Nudge**:
 The single, non-blocking signal given when an Agent finishes a turn while a Scrolling or Coffee session is running, telling the user their Agent is waiting. It never changes the timer, XP or the Scrolling Pool.
 _Avoid_: Alert, warning, penalty
+
+**Agent Hook**:
+An optional entry the user lets FokusKerja add to Claude Code's settings so Claude Code reports permission requests as they happen. It records only the event name, the session id and the time, and never leaves the machine.
+_Avoid_: Integration, plugin, webhook
 

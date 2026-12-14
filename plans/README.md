@@ -13,11 +13,11 @@ Read first: [`CONTEXT.md`](../CONTEXT.md) (section "Agents"), [`docs/adr/0001-ob
 | 003 | [Opt-in per Agent and the popover "Agents" strip](003-popover-agents-section.md) | MEDIUM | DONE | 001, 002 |
 | 004 | [Bots in the Pill, static](004-pill-agent-sprites.md) | MEDIUM | DONE | 001, 002, 003 |
 | 005 | [Nudge when an agent finishes during Scrolling/Coffee](005-agent-finished-nudge.md) | MEDIUM | DONE | 001, 003, 004 |
-| 006 | [Claude Code hook for "needs you"](006-claude-code-hook-channel.md) | LOW | DEFERRED | 001, 003, 005 |
+| 006 | ["Needs you": optional Claude Code hook](006-claude-code-hook-channel.md) (slices a to d) | MEDIUM | TODO | 001, 003, 005 |
 
 ## Recommended order
 
-`001` and `002` can run in parallel (disjoint files). Then `003` → `004` → `005`. Stop after `005` and use it for a week before deciding on `006`.
+`001` and `002` can run in parallel (disjoint files). Then `003` → `004` → `005`. Then `006`, one slice at a time and each reviewed and committed alone: `006a` (state, pose, nudge) → `006b` (hook channel) → `006c` (settings editor) → `006d` (installer and consent card).
 
 ## Decisions log
 
@@ -33,6 +33,7 @@ Read first: [`CONTEXT.md`](../CONTEXT.md) (section "Agents"), [`docs/adr/0001-ob
 | Motion | Strict: no loop in the Pill; popover loop only while visible and Reduce Motion off; hop only for a Nudge |
 | Privacy | Reads only the kind of the last entry; never stores, logs or shows text |
 | Default | Opt-in per Agent; nothing drawn in the Pill when no Agent is live |
+| Hook (006) | Claude Code only; installed by the app only after an in-app confirmation card, with preview, backup, validation and removal; `async` command that writes a tiny per-session file; no socket, no network; "Needs you" expires after 10 minutes and nudges under the same rules as a finish |
 
 ## Verification for the whole feature
 
