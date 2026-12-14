@@ -7,6 +7,9 @@ import SwiftUI
 struct QuotasDrawerView: View {
     let isExpanded: Bool
     let onToggle: () -> Void
+    let onSetAgent: (AgentKind, Bool) -> Void
+    /// Tallest the rows may be; taller content scrolls inside this height.
+    let maximumRowsHeight: CGFloat
 
     @State private var rowsHeight: CGFloat = 0
 
@@ -29,21 +32,33 @@ struct QuotasDrawerView: View {
                 }
                 .foregroundStyle(Graphite.textTertiary)
                 .padding(.horizontal, Graphite.popoverPadding + 2)
-                .frame(height: 40)
+                .frame(height: PopoverLayout.drawerHeaderHeight - Graphite.hairlineWidth)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Quotas and durations")
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
-            QuotaRows()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    QuotaRows()
+                    Rectangle()
+                        .fill(Graphite.hairline)
+                        .frame(height: Graphite.hairlineWidth)
+                    AgentToggleRows(onSetAgent: onSetAgent)
+                }
                 .padding(.horizontal, Graphite.popoverPadding + 2)
                 .padding(.top, 2)
-                .padding(.bottom, 14)
+                .padding(.bottom, 12)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
-                .frame(height: isExpanded ? rowsHeight : 0, alignment: .top)
-                .clipped()
+            }
+            // Short content never bounces; taller content scrolls, and the indicator flashes
+            // as the drawer opens so the extra rows are not a secret.
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(trigger: isExpanded)
+            .frame(height: isExpanded ? min(rowsHeight, maximumRowsHeight) : 0, alignment: .top)
+            .clipped()
                 .opacity(isExpanded ? 1 : 0)
                 .disabled(!isExpanded)
                 .accessibilityHidden(!isExpanded)

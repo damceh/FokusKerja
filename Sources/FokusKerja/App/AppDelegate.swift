@@ -9,7 +9,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let engine: TimerEngine
     let pillController: FloatingPanelController
     /// Watches omp and Claude Code. Observes nothing until an Agent is enabled.
-    let agentObserver = AgentObserver(source: FileSystemSessionSource())
+    let agentObserver: AgentObserver
+    let agentSettings: AgentSettings
+    let popoverVisibility = PopoverVisibility()
 
     private var statusItemController: StatusItemController?
     private var popoverController: PopoverPanelController?
@@ -20,6 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.feedback = feedback
         self.engine = engine
         self.pillController = FloatingPanelController(engine: engine)
+        let observer = AgentObserver(source: FileSystemSessionSource())
+        self.agentObserver = observer
+        self.agentSettings = AgentSettings(observer: observer)
         super.init()
     }
 
@@ -28,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.popoverController?.handleStatusItemPress(timestamp: timestamp)
         }
         let popover = PopoverPanelController(
+            visibility: popoverVisibility,
             anchorFrame: { statusItem.anchorFrame },
             makeContent: { [weak self] reportWindowHeight in
                 self?.makePopoverContent(reportWindowHeight: reportWindowHeight) ?? NSView()
@@ -50,6 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onWindowHeightChange: reportWindowHeight
         )
         .environment(engine)
+        .environment(agentObserver)
+        .environment(agentSettings)
+        .environment(popoverVisibility)
         let hosting = NSHostingView(rootView: root)
         // The panel is sized explicitly; the hosting view must not impose its own limits.
         hosting.sizingOptions = []

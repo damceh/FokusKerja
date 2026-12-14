@@ -19,6 +19,10 @@ enum SpringCurves {
     static let windowFadeOutDuration: TimeInterval = 0.14
     static let windowFadeInDuration: TimeInterval = 0.18
 
+    /// Agent bot working loop: two frames swapped hard (no easing), only while the popover is
+    /// open. Four frames a second reads as "thinking" without drawing the eye.
+    static let agentBotFrameInterval: TimeInterval = 0.25
+
     static let pressScale: CGFloat = 0.97
     static let reducedPressOpacity: Double = 0.7
 

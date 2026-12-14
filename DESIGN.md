@@ -99,7 +99,7 @@ typography:
 
 ### 1. Menu Bar Popover (`380 × 500 pt`)
 
-* **Shell Geometry:** `380 pt` width × `500 pt` height (the window grows downward only, top edge fixed, in step with the `drawer-reveal` spring when the `Quotas & Durations` footer drawer is opened).
+* **Shell Geometry:** `380 pt` width × `500 pt` height (the window grows downward only, top edge fixed, in step with the `drawer-reveal` spring when the `Quotas & Durations` footer drawer is opened). The window never exceeds `720 pt` (`PopoverLayout.maximumHeight`); if the drawer's rows would push past it, they scroll inside the drawer and the header, hero and mode grid stay put. With no Agent Bots enabled the open drawer is `718 pt` and never scrolls..
 
 * **Concentric Curvature:** `20 pt` outer radius (`RoundedRectangle(cornerRadius: 20, style: .continuous)`) minus `12 pt` outer padding yields an exact `8 pt` corner radius on all inner mode cards and recessed inputs.
 
@@ -155,7 +155,7 @@ Gamification telemetry sits cleanly inside the `380 × 500 pt` budget without ad
 
 ## Motion & Micro-Interaction (SwiftUI Springs)
 
-Animations follow Apple Design Engineering principles: **interruptible springs**, **tactile press scale**, and **zero idle loops**.
+Animations follow Apple Design Engineering principles: **interruptible springs**, **tactile press scale**, and **no loops while you are meant to be focusing**. The only repeating motion is the Agent Bot's two-frame working loop, and only while the popover is open.
 
 ```
 motion:
@@ -179,6 +179,9 @@ motion:
     scale: 0.96 -> 1.0       # anchored top
     offset-y: -6pt -> 0
   reduce-motion: easeInOut 0.15s replaces every spring; press scale becomes a 0.7 opacity dim
+  agent-bot-loop: 0.25s per frame, hard swap (no easing), only while the popover is open, the Agent is working and Reduce Motion is off
+  agent-bot-crossfade: 0.15s easeInOut (hover-crossfade), when an Agent's mood changes
+  agents-strip: drawer-reveal spring when the first Agent is turned on or the last is turned off
 
 ```
 
@@ -188,6 +191,17 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 
 * **Glyph:** the Hero Focus Ring as an `18 × 18 pt` monochrome template image (faint `0.32` track, `2.2 pt` arc from 12 o'clock, `2.2 pt` core dot), tinted by the system for light/dark menu bars. Idle shows a 75% arc, running and paused follow session progress, overtime closes the ring. Overtime is never signalled by color; the countdown switches to `+MM:SS`.
 * **Behavior:** click toggles the popover, right-click opens a `Quit FokusKerja` menu. The popover is centered under the item, clamped `8 pt` from the screen edges, `2 pt` below the menu bar.
+
+## Agent Bots
+
+Optional pixel characters that show whether a coding agent is working or waiting for you. Off until the user turns an Agent on (drawer: `Agent Bots (optional)`); nothing is read before that.
+
+* **Species:** one original character per Agent, never the tool's own logo. `Orbit` (omp, purple, round head with an antenna) and `Ember` (Claude Code, terracotta, eared, with a tail). Colors: `agentOrbitBody/Outline`, `agentEmberBody/Outline`, `agentSpark` (hues kept apart from the mode accents and overtime red).
+* **Sprites:** `12 × 12` character grids drawn with `Canvas`, one unsmoothed rectangle per run of cells, never an image. The cell size is a whole number of points (`2 pt` = `24 pt` bot in the pill, `3 pt` = `36 pt` bot in the popover) so pixels stay sharp on Retina.
+* **Poses:** `sleep` (no live session), `workA` / `workB` (working; they differ in pupils, spark position and a one-cell bob), `done` (waiting for you; a smile and sparks), `stopped` (the last turn errored).
+* **Drawer switches:** one row under the stepper rows: the two Agents side by side (sleeping bot, name, switch), then a one-line caption. Steppers are `24 pt` rows with `4 pt` gaps.
+* **Popover strip:** `52 pt` tall card (`Graphite.card`, `8 pt` radius) between the mode grid and the drawer, one equal column per enabled Agent: bot, name (`labelMD`), state (`statusMicro`, `Working ×2` when several sessions work). Absent when no Agent is enabled.
+* **Motion:** the working loop runs only while the popover is visible; a mood change crossfades in `0.15 s`; Reduce Motion pins a working bot to `workA`. There is no loop in the pill.
 
 ## Break-UI & Edge Case Guardrails
 
@@ -230,6 +244,16 @@ Canonical components under `Sources/FokusKerja/`:
   * `StatusItemController.swift` / `FocusRingGlyph.swift` — status item, template ring glyph, live countdown.
 
   * `PopoverPanel.swift` / `PopoverPanelController.swift` — non-activating popover window with placement, fades and dismissal.
+
+* **Agent Bots:**
+
+  * `Core/Agents/` — `AgentObserver` (watches session files), `AgentSettings` (opt-in per Agent, persisted).
+
+  * `DesignSystem/Pixel/` — `PixelSprite`, `PixelSpriteView`.
+
+  * `UI/Agents/` — `AgentSprites` (the pixel art), `AgentBotView`, `AgentBotStage` (loop + crossfade), `AgentBotCell`, `AgentsStrip`, `AgentPresentation`.
+
+  * `UI/Popover/AgentToggleRows.swift` — the opt-in switches inside the quotas drawer.
 
 * **Floating Pill (`224 × 48 pt`):**
 

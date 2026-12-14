@@ -1,6 +1,6 @@
 # 003 — Opt-in per Agent, plus an "Agents" strip with animated Bots in the popover
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 3411a5f
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities (new feature, UI + settings + the one allowed loop)

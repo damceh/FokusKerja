@@ -9,10 +9,12 @@ import SwiftUI
 /// height is tracked separately from the glass.
 struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
+    @Environment(AgentSettings.self) private var agentSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawerExpanded = false
     @State private var contentHeight = PopoverRootView.minimumHeight
     @State private var windowHeight = PopoverRootView.minimumHeight
+    @State private var topHeight: CGFloat = 0
 
     var isPillVisible = false
     var onTogglePill: (() -> Void)?
@@ -32,12 +34,25 @@ struct PopoverRootView: View {
                 HeroRingView()
                 TaskSlotView()
                 ModeGridView()
+                if !agentSettings.enabled.isEmpty {
+                    AgentsStrip()
+                        // Content can now exceed the 500 pt minimum, so no spacer slack is left
+                        // between the strip and the drawer.
+                        .padding(.bottom, Graphite.popoverPadding)
+                        .transition(.opacity)
+                }
             }
             .padding([.top, .horizontal], Graphite.popoverPadding)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
 
             Spacer(minLength: 0)
 
-            QuotasDrawerView(isExpanded: isDrawerExpanded, onToggle: toggleDrawer)
+            QuotasDrawerView(
+                isExpanded: isDrawerExpanded,
+                onToggle: toggleDrawer,
+                onSetAgent: setAgent,
+                maximumRowsHeight: PopoverLayout.maximumDrawerRowsHeight(topHeight: topHeight)
+            )
         }
         .frame(width: Graphite.popoverSize.width)
         .frame(minHeight: Self.minimumHeight, alignment: .top)
@@ -59,6 +74,17 @@ struct PopoverRootView: View {
         let curve = SpringCurves.resolved(SpringCurves.drawerReveal, reduceMotion: reduceMotion)
         withAnimation(curve, completionCriteria: .logicallyComplete) {
             isDrawerExpanded.toggle()
+        } completion: {
+            windowHeight = contentHeight
+        }
+    }
+
+    /// Turning an Agent on or off adds or removes the strip. The glass animates with the drawer
+    /// spring; the window grows at once and shrinks once the animation is done, like the drawer.
+    private func setAgent(_ kind: AgentKind, _ isOn: Bool) {
+        let curve = SpringCurves.resolved(SpringCurves.drawerReveal, reduceMotion: reduceMotion)
+        withAnimation(curve, completionCriteria: .logicallyComplete) {
+            agentSettings.setEnabled(kind, isOn)
         } completion: {
             windowHeight = contentHeight
         }

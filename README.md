@@ -43,6 +43,9 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
+- **Agent Bots (optional).** Small pixel characters show whether omp or Claude Code is working or
+  waiting for you. It is off until you turn it on in the settings drawer, reads only the kind of the
+  last entry in the agent's own session file, and never stores or shows conversation text.
 - **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
   access, no telemetry. Everything is stored locally.
 

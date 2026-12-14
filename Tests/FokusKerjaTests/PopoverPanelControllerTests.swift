@@ -37,6 +37,24 @@ struct PopoverPanelControllerTests {
         )
     }
 
+    @Test func theVisibilityFlagFollowsShowAndHide() {
+        let visibility = PopoverVisibility()
+        let anchor = anchor
+        let screen = screen
+        let controller = PopoverPanelController(
+            animates: false,
+            visibility: visibility,
+            anchorFrame: { anchor },
+            visibleFrame: { _ in screen },
+            makeContent: { _ in NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 500)) }
+        )
+        #expect(visibility.isVisible == false)
+        controller.show()
+        #expect(visibility.isVisible == true)
+        controller.hide()
+        #expect(visibility.isVisible == false)
+    }
+
     @Test func aStatusItemPressOpensAndThenClosesThePopover() {
         let controller = makeController()
 
