@@ -1,20 +1,22 @@
 import SwiftUI
 
-/// One bot with its motion: a hard two-frame loop while the Agent works, and a short crossfade
-/// when its mood changes.
+/// One bot with its motion: a hop when its Agent starts working, a hard two-frame loop while it
+/// works, and a short crossfade when its mood changes.
 ///
-/// The loop exists only while the popover is visible, the Agent is working and Reduce Motion is
-/// off. In every other case the bot is a plain static view: no timeline is created, so nothing
-/// wakes the app.
+/// The loop exists only while the bot's window is on screen (`isOnScreen`), the Agent is working
+/// and Reduce Motion is off. In every other case the bot is a plain static view, so nothing is
+/// animating. The popover passes its visibility, the pill passes whether
+/// it is presented.
 struct AgentBotStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(PopoverVisibility.self) private var visibility
+    @State private var wakes = 0
 
     let presentation: AgentPresentation
     let cell: Int
+    let isOnScreen: Bool
 
     var body: some View {
-        let loops = visibility.isVisible && presentation.isWorking && !reduceMotion
+        let loops = isOnScreen && presentation.isWorking && !reduceMotion
         ZStack {
             AgentBotFrames(presentation: presentation, cell: cell, loops: loops)
                 // A new identity per mood makes the change a crossfade; the frame swap inside a
@@ -24,6 +26,17 @@ struct AgentBotStage: View {
         }
         .frame(width: CGFloat(PixelSprite.side * cell), height: CGFloat(PixelSprite.side * cell))
         .adaptiveAnimation(SpringCurves.hoverCrossfade, value: presentation.mood)
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: reduceMotion ? 0 : wakes) { view, offset in
+            view.offset(y: offset)
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(-SpringCurves.agentWakeHopHeight, duration: SpringCurves.nudgeHopDuration)
+                CubicKeyframe(0, duration: SpringCurves.nudgeHopDuration)
+            }
+        }
+        .onChange(of: presentation.mood) { _, mood in
+            if mood == .working { wakes += 1 }
+        }
     }
 }
 
@@ -34,15 +47,15 @@ private struct AgentBotFrames: View {
 
     var body: some View {
         if loops {
-            TimelineView(.periodic(from: .now, by: SpringCurves.agentBotFrameInterval)) { context in
-                bot(frame: AgentPresentation.frame(at: context.date), animates: true)
-            }
+            // Core Animation swaps the two frames, so the app does no work per frame.
+            PixelSpriteLoopView(
+                frames: AgentPresentation.workingPoses.map { AgentSprites.sprite(for: presentation.kind, pose: $0) },
+                palette: AgentSprites.palette(for: presentation.kind),
+                cell: cell,
+                interval: SpringCurves.agentBotFrameInterval
+            )
         } else {
-            bot(frame: 0, animates: false)
+            AgentBotView(kind: presentation.kind, pose: presentation.pose(frame: 0, animates: false), cell: cell)
         }
-    }
-
-    private func bot(frame: Int, animates: Bool) -> some View {
-        AgentBotView(kind: presentation.kind, pose: presentation.pose(frame: frame, animates: animates), cell: cell)
     }
 }

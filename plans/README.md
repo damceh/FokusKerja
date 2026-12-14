@@ -30,7 +30,7 @@ Read first: [`CONTEXT.md`](../CONTEXT.md) (section "Agents"), [`docs/adr/0001-ob
 | Art | 12×12 pixel grids in code, rendered with `Canvas`; original species; no logos, no Pokemon designs |
 | Unit | One Bot per Agent, state merged over sessions, `×N` for several |
 | Engine impact | None. A Nudge only reads engine state; XP, timer and Scrolling Pool are untouched |
-| Motion | Strict: no loop in the Pill; popover loop only while visible and Reduce Motion off; hop only for a Nudge |
+| Motion | Popover: two-frame loop only while it is open. Pill: changed on 14 Dec 2026 from "no loop" to the same loop while the agent works and the pill is on screen (user request, after measuring that a static pill felt unresponsive), plus a 2 pt hop when an agent starts working. Both stop under Reduce Motion. Nudge hop only for a Nudge |
 | Privacy | Reads only the kind of the last entry; never stores, logs or shows text |
 | Default | Opt-in per Agent; nothing drawn in the Pill when no Agent is live |
 | Hook (006) | Claude Code only; installed by the app only after an in-app confirmation card, with preview, backup, validation and removal; `async` command that writes a tiny per-session file; no socket, no network; "Needs you" expires after 10 minutes and nudges under the same rules as a finish |

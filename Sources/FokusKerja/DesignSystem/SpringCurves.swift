@@ -26,6 +26,9 @@ enum SpringCurves {
     /// Nudge: a bot hops twice (up and down each time) when its Agent finishes while the user is
     /// scrolling or on a break. Four legs of `nudgeHopDuration` make about half a second.
     static let nudgeHopDuration: TimeInterval = 0.12
+    /// A bot hops once, this high, the moment its Agent starts working, so the reaction is seen at
+    /// once instead of at the first frame swap of the loop. It uses `nudgeHopDuration` per leg.
+    static let agentWakeHopHeight: CGFloat = 2
     static let nudgeHopHeight: CGFloat = 4
 
     static let pressScale: CGFloat = 0.97

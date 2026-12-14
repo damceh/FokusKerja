@@ -1,23 +1,19 @@
 import SwiftUI
 
-/// One Agent's bot at pill size (24 pt). It never loops: the pose changes only when the
-/// Agent's mood does, and then as a short crossfade.
+/// One Agent's bot at pill size (24 pt). It moves like the popover's bot: a hop when its Agent
+/// starts working, a two-frame loop while it works, a crossfade between moods. The loop runs
+/// only while the pill is on screen.
 struct PillAgentBot: View {
+    @Environment(PillEntranceModel.self) private var entrance
+
     let presentation: AgentPresentation
 
     static let size = CGFloat(PixelSprite.side * 2)
 
     var body: some View {
-        ZStack {
-            AgentBotView(kind: presentation.kind, pose: PillAgentBots.pose(for: presentation), cell: 2)
-                // A new identity per mood makes the change a crossfade.
-                .id(presentation.mood)
-                .transition(.opacity)
-        }
-        .frame(width: Self.size, height: Self.size)
-        .adaptiveAnimation(SpringCurves.hoverCrossfade, value: presentation.mood)
-        .nudgeHop(for: presentation.kind)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(presentation.accessibilityLabel)
+        AgentBotStage(presentation: presentation, cell: 2, isOnScreen: entrance.isPresented)
+            .nudgeHop(for: presentation.kind)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(presentation.accessibilityLabel)
     }
 }

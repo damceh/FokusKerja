@@ -59,16 +59,6 @@ struct PillAgentBotsTests {
         #expect(bots([.omp: .asleep], overtime: true).isEmpty)
     }
 
-    @Test func aWorkingBotNeverLeavesItsFirstFrame() {
-        let working = AgentPresentation(kind: .omp, state: .working(sessions: 3))
-        #expect(PillAgentBots.pose(for: working) == .workA)
-    }
-
-    @Test func otherMoodsUseTheirOwnPoses() {
-        #expect(PillAgentBots.pose(for: .init(kind: .omp, state: .waiting)) == .done)
-        #expect(PillAgentBots.pose(for: .init(kind: .claudeCode, state: .stopped)) == .stopped)
-    }
-
     @Test func twoBotsAndTheRingFitInTheSlotAndOneBotFitsBesideTheFocusButton() {
         let twoBots = 2 * PillAgentBot.size + Graphite.gapXS
         let ring: CGFloat = 16 + 4

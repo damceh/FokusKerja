@@ -11,7 +11,9 @@ import Observation
 final class AgentObserver {
     /// Safety net so sessions age out of the live window even when no file event arrives.
     static let pollInterval: TimeInterval = 30
-    static let eventLatency: TimeInterval = 1
+    /// Coalescing window for bursts of writes (a streaming reply appends many entries). The
+    /// first change after a quiet spell is not delayed by it.
+    static let eventLatency: TimeInterval = 0.1
     /// Tail sizes tried in turn until a message is found; one message can be larger than a page.
     nonisolated private static let tailSizes = [64 * 1024, 256 * 1024, 1024 * 1024]
 

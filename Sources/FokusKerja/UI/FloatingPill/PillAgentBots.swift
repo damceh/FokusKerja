@@ -65,9 +65,4 @@ struct PillAgentBots: View {
         }
         return []
     }
-
-    /// A working bot holds its first frame: the pill never loops.
-    static func pose(for presentation: AgentPresentation) -> AgentBotPose {
-        presentation.pose(frame: 0, animates: false)
-    }
 }

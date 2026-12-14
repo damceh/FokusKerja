@@ -1,8 +1,13 @@
 import CoreServices
 import Foundation
 
-/// Calls `handler` on the main actor, coalesced over `latency`, whenever a file under `paths`
-/// changes. Event-driven: nothing runs while the files are quiet.
+/// Calls `handler` on the main actor whenever a file under `paths` changes. Event-driven:
+/// nothing runs while the files are quiet.
+///
+/// The first change after a quiet spell is delivered at once (`NoDefer`); further changes are
+/// coalesced over `latency`. Measured on this Mac with a 2 s quiet spell before each write: at
+/// `latency` 1.0 without `NoDefer` a change took 0.01 to 1.0 s to arrive (median 0.4 s); with
+/// `NoDefer` it took 12 ms every time (10 of 10).
 @MainActor
 final class FileEventStream {
     private var stream: FSEventStreamRef?
@@ -26,7 +31,7 @@ final class FileEventStream {
             paths as CFArray,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
             latency,
-            FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents)
+            FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
         ) else { return nil }
 
         FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)

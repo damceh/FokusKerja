@@ -111,7 +111,7 @@ typography:
 
 * **Zero-Layout-Shift Hover Rule:** The left/center text stack next to the `6 pt` status dot is **locked to 2 lines in all states** (`15 pt` timer on top; `10 pt` mode/multiplier/XP sub-label on bottom). On pointer hover, only the right slot crossfades (`150ms`) between the `16 pt` mini progress ring and the three `24 × 24 pt` quick-action buttons (`Pause`, `Stop`, `Expand`)—never shifting the timer numerals.
 
-* **Agent Bot Zone:** inside the existing `80 pt` trailing slot, on the side away from the progress ring, only for enabled Agents that are not asleep. Bots are `24 × 24 pt` (`cell = 2`) with a `4 pt` gap: two fit beside the `20 pt` ring (`60 pt` free). In overtime the `59 pt` Focus button leaves `21 pt`, so only one bot is shown (waiting for you, then working, then stopped) and it steps `8 pt` left into the empty space before the slot, clear of both the button and the subtitle. Bots are static: a working bot holds its first frame, a pose change is a `0.15 s` crossfade, and a bot appearing or leaving scales from `0.9` with `state-change` (a plain fade under Reduce Motion). They fade out while the hover controls are showing, are never hit targets, and never change the pill's size or text stack.
+* **Agent Bot Zone:** inside the existing `80 pt` trailing slot, on the side away from the progress ring, only for enabled Agents that are not asleep. Bots are `24 × 24 pt` (`cell = 2`) with a `4 pt` gap: two fit beside the `20 pt` ring (`60 pt` free). In overtime the `59 pt` Focus button leaves `21 pt`, so only one bot is shown (waiting for you, then working, then stopped) and it steps `8 pt` left into the empty space before the slot, clear of both the button and the subtitle. Bots move like the popover's: a working bot loops its two frames while the pill is on screen, hops `2 pt` once when its Agent starts working, and a pose change is a `0.15 s` crossfade. A bot appearing or leaving scales from `0.9` with `state-change`; under Reduce Motion there is no loop and no hop, and appearing is a plain fade. They fade out while the hover controls are showing, are never hit targets, and never change the pill's size or text stack.
 
 ```
 spacing:
@@ -157,7 +157,7 @@ Gamification telemetry sits cleanly inside the `380 × 500 pt` budget without ad
 
 ## Motion & Micro-Interaction (SwiftUI Springs)
 
-Animations follow Apple Design Engineering principles: **interruptible springs**, **tactile press scale**, and **no loops while you are meant to be focusing**. The only repeating motion is the Agent Bot's two-frame working loop, and only while the popover is open.
+Animations follow Apple Design Engineering principles: **interruptible springs**, **tactile press scale**, and **no loops while you are meant to be focusing**. The only repeating motion is the Agent Bot's two-frame working loop, and only while an Agent is working and the popover is open or the pill is on screen.
 
 ```
 motion:
@@ -181,7 +181,8 @@ motion:
     scale: 0.96 -> 1.0       # anchored top
     offset-y: -6pt -> 0
   reduce-motion: easeInOut 0.15s replaces every spring; press scale becomes a 0.7 opacity dim
-  agent-bot-loop: 0.25s per frame, hard swap (no easing), only while the popover is open, the Agent is working and Reduce Motion is off
+  agent-bot-loop: 0.25s per frame, hard swap (no easing), only while the popover is open or the pill is on screen, the Agent is working and Reduce Motion is off
+  agent-wake-hop: 1 x (0.12s up + 0.12s down), 2pt, once when an Agent starts working, none under Reduce Motion
   agent-bot-crossfade: 0.15s easeInOut (hover-crossfade), when an Agent's mood changes
   agents-strip: drawer-reveal spring when the first Agent is turned on or the last is turned off
   agent-nudge-hop: 2 x (0.12s up + 0.12s down), 4pt, cubic, once per Nudge, none under Reduce Motion
@@ -205,7 +206,7 @@ Optional pixel characters that show whether a coding agent is working or waiting
 * **Drawer switches:** one row under the stepper rows: the two Agents side by side (sleeping bot, name, switch), then a one-line caption. Steppers are `24 pt` rows with `4 pt` gaps.
 * **Popover strip:** `52 pt` tall card (`Graphite.card`, `8 pt` radius) between the mode grid and the drawer, one equal column per enabled Agent: bot, name (`labelMD`), state (`statusMicro`, `Working ×2` when several sessions work). Absent when no Agent is enabled.
 * **Nudge:** when an Agent ends its turn while a Scrolling or Coffee session is running (at most once a minute per Agent), its bot hops twice in the pill and the popover (`4 pt`, about half a second) and the app plays `Tink` and posts one notification. It never changes the timer, XP or the Scrolling Pool, and there is no hop under Reduce Motion.
-* **Motion:** the working loop runs only while the popover is visible; a mood change crossfades in `0.15 s`; Reduce Motion pins a working bot to `workA`. There is no loop in the pill.
+* **Motion:** the working loop runs only while the popover is visible (or, for the pill's bot, while the pill is on screen); a mood change crossfades in `0.15 s`; Reduce Motion pins a working bot to `workA`. There is no loop in the pill.
 
 ## Break-UI & Edge Case Guardrails
 

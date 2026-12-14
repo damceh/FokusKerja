@@ -54,14 +54,6 @@ struct AgentPresentationTests {
         #expect([AgentState.asleep, .waiting, .stopped].allSatisfy { !presentation($0).isWorking })
     }
 
-    @Test func theFrameAlternatesEveryQuarterSecond() {
-        let base = Date(timeIntervalSinceReferenceDate: 1_000)
-        #expect(AgentPresentation.frame(at: base) == 0)
-        #expect(AgentPresentation.frame(at: base.addingTimeInterval(0.26)) == 1)
-        #expect(AgentPresentation.frame(at: base.addingTimeInterval(0.51)) == 0)
-        #expect(AgentPresentation.frame(at: base.addingTimeInterval(0.76)) == 1)
-    }
-
     @Test func eachStateHasASpokenLabelNamingTheAgent() {
         #expect(presentation(.asleep).accessibilityLabel == "omp is asleep")
         #expect(presentation(.working(sessions: 1)).accessibilityLabel == "omp is working")

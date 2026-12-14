@@ -57,8 +57,6 @@ struct AgentPresentation: Equatable {
         }
     }
 
-    /// Which of the two working frames is showing at `date`.
-    static func frame(at date: Date) -> Int {
-        Int(date.timeIntervalSinceReferenceDate / SpringCurves.agentBotFrameInterval) % 2
-    }
+    /// The poses a working bot alternates between, one `SpringCurves.agentBotFrameInterval` each.
+    static let workingPoses: [AgentBotPose] = [.workA, .workB]
 }
