@@ -1,6 +1,6 @@
 # 001 — Observe omp and Claude Code sessions and reduce them to one Agent State each
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 3411a5f
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities (new feature, model layer; no UI, no motion)

@@ -1,6 +1,6 @@
 # 002 — Pixel sprite renderer and the two Agent Bot species
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 3411a5f
 - **Severity**: LOW
 - **Category**: Missed opportunities (new feature, drawing layer; no motion, no state)

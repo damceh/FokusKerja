@@ -8,8 +8,8 @@ Read first: [`CONTEXT.md`](../CONTEXT.md) (section "Agents"), [`docs/adr/0001-ob
 
 | # | Plan | Severity | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| 001 | [Observe agent sessions and reduce them to an Agent State](001-agent-activity-model.md) | MEDIUM | TODO | none |
-| 002 | [Pixel sprite renderer and the two species](002-pixel-sprite-renderer.md) | LOW | TODO | none (needs `AgentKind`; may add a placeholder) |
+| 001 | [Observe agent sessions and reduce them to an Agent State](001-agent-activity-model.md) | MEDIUM | DONE | none |
+| 002 | [Pixel sprite renderer and the two species](002-pixel-sprite-renderer.md) | LOW | DONE | none (needs `AgentKind`; may add a placeholder) |
 | 003 | [Opt-in per Agent and the popover "Agents" strip](003-popover-agents-section.md) | MEDIUM | TODO | 001, 002 |
 | 004 | [Bots in the Pill, static](004-pill-agent-sprites.md) | MEDIUM | TODO | 001, 002, 003 |
 | 005 | [Nudge when an agent finishes during Scrolling/Coffee](005-agent-finished-nudge.md) | MEDIUM | TODO | 001, 003, 004 |
