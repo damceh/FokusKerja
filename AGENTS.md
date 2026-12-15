@@ -50,13 +50,13 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 - **Motion & structure:** animate with `.adaptiveAnimation(SpringCurves.x, value:)` and `.pressFeedback(isPressed:)`, never a raw `.animation(SpringCurves…)`, so Reduce Motion swaps springs for a short ease and press scaling for a dim (`withAnimation` sites resolve through `SpringCurves.resolved`). One primary type per file; extract `some View` members into `View` structs. Timer/format strings go through `TimeFormat` (`Duration`/`FormatStyle`, no `String(format:)`). The popover never grows past `PopoverLayout.maximumHeight` (720 pt); the quotas drawer's rows scroll beyond that. Agent Bots: the working loop runs only while the popover is visible (`PopoverVisibility`) and Reduce Motion is off; the Pill's bot loops only while its Agent is working and the pill is on screen (`PillEntranceModel.isPresented`), and no other pill element may loop; never read or keep transcript text (the classifier returns an enum).
 
 ## Important Files
-- `Package.swift` — swift-tools 5.9, `.macOS(.v14)`, single `executableTarget` `FokusKerja` at `Sources/FokusKerja`.
+- `Package.swift` — `swift-tools-version` 5.9 (manifest format only; the compiler must be 6.2+), `.macOS(.v14)`, single `executableTarget` `FokusKerja` at `Sources/FokusKerja`.
 - `Info.plist` — bundle id `com.fokuskerja.macos`, `LSUIElement`, min OS 14.0; copied into the bundle by `run.sh`.
 - `DESIGN.md` — authoritative color/typography/spacing/motion tokens and break-UI edge cases.
 - `Sources/FokusKerja/App/FokusKerjaMain.swift` — entry point. No SwiftUI `App`/scene: even an empty `Settings` scene opens a 900×450 window at launch.
 
 ## Runtime/Tooling Preferences
-- Swift 5.9+ toolchain, SwiftPM only; macOS 14+ APIs (Observation, `NSStatusItem`). No Xcode project, no external packages, no web fonts.
+- Swift 6.2+ toolchain (Xcode 26+; `isolated deinit` needs it), SwiftPM only; macOS 14+ APIs (Observation, `NSStatusItem`). No Xcode project, no external packages, no web fonts.
 - Bundle/sign via `scripts/run.sh` (ad-hoc `codesign --sign -`); the app must run as a bundle, not bare binary, for notifications/`LSUIElement`.
 
 ## Testing & QA

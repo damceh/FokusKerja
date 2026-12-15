@@ -7,7 +7,7 @@
 
   <p>
     <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-lightgrey?logo=apple&logoColor=white">
-    <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
+    <img alt="Swift 6.2+" src="https://img.shields.io/badge/Swift-6.2%2B-F05138?logo=swift&logoColor=white">
     <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   </p>
@@ -132,7 +132,7 @@ The full vocabulary is in [`CONTEXT.md`](CONTEXT.md).
 
 ## Built with
 
-Swift 5.9, SwiftUI and AppKit, built with Swift Package Manager. There are **no third-party
+Swift 6.2 or later, SwiftUI and AppKit, built with Swift Package Manager. There are **no third-party
 dependencies** and no Xcode project.
 
 ```mermaid
@@ -178,7 +178,8 @@ down in [`DESIGN.md`](DESIGN.md).
 
 ## Build from source
 
-You need macOS 14+ and the Swift 5.9+ toolchain (Xcode or the Command Line Tools).
+Running the app needs macOS 14+. Building it needs the Swift 6.2+ toolchain, which means Xcode 26
+or later (or the matching Command Line Tools).
 
 ```bash
 git clone https://github.com/damceh/FokusKerja.git

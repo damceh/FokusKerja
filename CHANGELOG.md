@@ -43,6 +43,9 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 - Agent state changes no longer arrive up to a second late. File events use `NoDefer` with a 0.1 s
   latency, so the first change after a quiet spell shows in about 12 ms (it took 0.01 to 1.0 s).
+- `README.md` and `AGENTS.md` said the package builds with Swift 5.9+. It has needed Swift 6.2 or
+  later (Xcode 26 or later) since 0.1.0, because the engine and window controllers use
+  `isolated deinit`. Running the app still needs only macOS 14.
 - A session that has not started a turn no longer shows Working for ten minutes. A Claude Code
   session holding only `/clear`, and an omp session opened without a prompt, were both counted as
   working. Built-in slash commands (`/clear`, `/model`, `/plugin`) are now ignored as turns, while
