@@ -54,9 +54,13 @@ struct DMGInstallerAssetsTests {
 
         #expect(settings.contains(#"volume_name = "FokusKerja""#))
         #expect(release.contains(#"APP_NAME="FokusKerja""#))
-        // The layout's background alias holds the volume name (as UTF-16) and the file name.
+        // The layout's background alias spells out where the picture is: the volume name (as UTF-16),
+        // its HFS path, its POSIX path and the volume's mount point. Checking each whole string, and
+        // not just that the name appears somewhere, catches an alias to the wrong volume or file.
         #expect(layout.range(of: Data("FokusKerja".utf16.flatMap { [UInt8($0 >> 8), UInt8($0 & 0xFF)] })) != nil)
-        #expect(layout.range(of: Data(".background.tiff".utf8)) != nil)
+        for alias in ["FokusKerja:.background.tiff", "/.background.tiff", "/Volumes/FokusKerja"] {
+            #expect(layout.range(of: Data(alias.utf8)) != nil, "the layout's background alias lacks \(alias)")
+        }
     }
 
     @Test func theReleaseScriptCopiesTheAssetsUnderTheNamesTheLayoutExpects() throws {

@@ -57,14 +57,20 @@ rm -f "$DMG"
 # carry over from the staging folder. Build a writable image, flag it, then compress it.
 WRITABLE="${RELEASE_DIR}/${APP_NAME}-writable.dmg"
 MOUNT="$(mktemp -d /tmp/fk-release-mount.XXXXXX)"
+# Whatever happens below, leave nothing mounted and no mount folder behind.
+trap 'hdiutil detach -force "$MOUNT" >/dev/null 2>&1 || true; rmdir "$MOUNT" 2>/dev/null || true' EXIT
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING" -ov -format UDRW "$WRITABLE" >/dev/null
-hdiutil attach -nobrowse -noverify -mountpoint "$MOUNT" "$WRITABLE" >/dev/null 2>&1
+hdiutil attach -nobrowse -noverify -mountpoint "$MOUNT" "$WRITABLE" >/dev/null
 SetFile -a C "$MOUNT"
 for attempt in 1 2 3 4 5; do   # Spotlight can hold the volume for a moment
     hdiutil detach "$MOUNT" >/dev/null 2>&1 && break
-    [ "$attempt" = 5 ] && { hdiutil detach -force "$MOUNT" >/dev/null 2>&1 || true; }
     sleep 1
 done
+# Converting an image that is still mounted would pack a half-written volume.
+if [ -e "$MOUNT/.VolumeIcon.icns" ]; then
+    echo "error: could not unmount the writable image at $MOUNT" >&2
+    exit 1
+fi
 hdiutil convert "$WRITABLE" -format UDZO -ov -o "$DMG" >/dev/null
 rm -f "$WRITABLE"
 rm -rf "$STAGING"

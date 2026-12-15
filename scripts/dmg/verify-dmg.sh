@@ -7,12 +7,15 @@
 # is missing or renamed: the app, the Applications link, the background, the layout and the icon.
 set -euo pipefail
 
-DMG="${1:?usage: verify-dmg.sh <dmg>}"
+DMG_ARGUMENT="${1:?usage: verify-dmg.sh <dmg>}"
+# Resolve the path before changing directory, so a relative path means what the caller meant.
+DMG="$(cd "$(dirname "$DMG_ARGUMENT")" && pwd)/$(basename "$DMG_ARGUMENT")"
 cd "$(dirname "$0")/../.."
 MOUNT="$(mktemp -d /tmp/fk-verify-dmg.XXXXXX)"
-trap 'hdiutil detach "$MOUNT" >/dev/null 2>&1 || true' EXIT
+trap 'hdiutil detach "$MOUNT" >/dev/null 2>&1 || true; rmdir "$MOUNT" 2>/dev/null || true' EXIT
 
-hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null 2>&1
+# hdiutil's own message stays visible if the image cannot be mounted.
+hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
 
 fail() { echo "error: $1" >&2; exit 1; }
 

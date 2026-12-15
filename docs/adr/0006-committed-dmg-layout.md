@@ -6,14 +6,14 @@ status: accepted
 
 FokusKerja is distributed as an ad-hoc signed DMG, and every new user meets Gatekeeper's block on the first launch. The DMG window is the one place the project controls before that moment, so it does two jobs: it shows the drag to Applications, and it prints the first-launch steps (System Settings › Privacy & Security › Open Anyway, and right-click › Open on macOS 14), in English with an Indonesian line under each.
 
-The window is made of three committed files in `scripts/dmg/`: `background.tiff` (the picture, 1x and 2x in one file), `DS_Store.template` (Finder's layout: window size, icon positions and the link to the picture) and the settings that produced them. `make-release.sh` copies the picture to `.background.tiff` and the layout to `.DS_Store` in the image, and only needs `hdiutil` and `SetFile`.
+The window is made of three committed files in `scripts/dmg/`: `background.tiff` (the picture, 1x and 2x in one file), `DS_Store.template` (Finder's layout: window size, icon positions and the link to the picture) and the settings that produced them. `make-release.sh` copies the picture to `.background.tiff` and the layout to `.DS_Store` in the image, and needs no extra package: `hdiutil`, `SetFile`, `diskutil` and `GetFileInfo`, which come with macOS and Xcode's command line tools, build and check the image.
 
 ## Considered options
 
 - **Run `dmgbuild` in every release build.** The simplest to change, but the release pipeline, which holds a `contents: write` token, would install a third-party package from PyPI on every run, and a changed or removed package would break a release.
 - **Drive Finder with AppleScript** (the approach of `create-dmg`). Needs a GUI session and an open Finder window, is flaky on a headless runner, and touches the Finder of whoever builds locally.
 - **Write the `.DS_Store` ourselves.** The format is undocumented and easy to get subtly wrong.
-- **Generate the layout once with `dmgbuild` and commit the result (chosen).** `scripts/dmg/regenerate-layout.sh` installs a pinned `dmgbuild` into a throwaway virtualenv, renders the picture, lays out a sample image and keeps its `.DS_Store`. Release builds stay deterministic and dependency-free.
+- **Generate the layout once with `dmgbuild` and commit the result (chosen).** `scripts/dmg/regenerate-layout.sh` installs the packages pinned in `scripts/dmg/requirements.txt` into a throwaway virtualenv, renders the picture, lays out a sample image and keeps its `.DS_Store`. Release builds stay deterministic and dependency-free.
 
 ## Consequences
 

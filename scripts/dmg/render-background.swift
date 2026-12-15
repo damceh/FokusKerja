@@ -162,7 +162,7 @@ struct DMGBackground: View {
                 Step(badge: StepBadge(number: "2", filled: false)) {
                     primary("Blocked on first launch?  System Settings › Privacy & Security › Open Anyway")
                     secondary("Diblokir saat pertama dibuka? Ikuti langkah menu di atas.")
-                    footnote("macOS 14: right-click the app › Open")
+                    footnote("macOS 14: right-click the app › Open  ·  klik kanan aplikasi › Open")
                 }
             }
             .padding(.leading, 40)
