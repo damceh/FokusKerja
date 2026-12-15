@@ -102,10 +102,30 @@ focus from whatever you're typing in.
 >   **System Settings > Privacy & Security**, scroll to the message about FokusKerja and click
 >   **Open Anyway**.
 > - **macOS 14:** right-click the app and choose **Open**, then **Open** again.
+> - **Any version, from Terminal:** `xattr -dr com.apple.quarantine /Applications/FokusKerja.app`
+>   removes the quarantine flag, then open the app normally.
 >
 > If you'd rather not, [build it from source](#build-from-source). It takes a minute.
 
-Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
+Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2). Each release lists the
+DMG's SHA-256 in its notes; `shasum -a 256 FokusKerja-<version>.dmg` should print the same value.
+
+## Uninstall
+
+1. **Remove the Claude Code hook first, if you added one.** Open the popover, open **Quotas &
+   Durations** with Claude Code switched on, choose **Remove hook** and confirm. The hook entries
+   live in `~/.claude/settings.json`, outside the app, so deleting the app does not remove them.
+2. Quit FokusKerja (right-click the menu-bar item, then **Quit FokusKerja**) and move
+   `FokusKerja.app` to the Trash.
+3. Optional, to delete your XP, streaks, settings and the hook script:
+
+   ```bash
+   defaults delete com.fokuskerja.macos
+   rm -rf ~/Library/Application\ Support/FokusKerja
+   ```
+
+macOS may also keep a notification permission entry for FokusKerja in **System Settings >
+Notifications**. It disappears on its own once the app is gone.
 
 ## How it works
 
@@ -200,6 +220,17 @@ swift test      # unit tests (XCTest + Swift Testing)
 ./scripts/run.sh            # build, bundle and launch a debug app
 ./scripts/make-release.sh   # universal release build packed into dist/FokusKerja-<version>.dmg
 ```
+
+To publish a release: raise `CFBundleShortVersionString` in `Info.plist`, move the `[Unreleased]`
+notes in `CHANGELOG.md` under the new version, merge to `main`, then push a tag that matches it:
+
+```bash
+git tag v0.3.0 && git push origin v0.3.0
+```
+
+The **Release** workflow tests the code, builds the DMG with the same script, and opens a **draft**
+GitHub release with the DMG, its SHA-256 and the CHANGELOG notes. It fails if the tag and
+`Info.plist` disagree. Review the draft and publish it.
 
 ```text
 Sources/FokusKerja/

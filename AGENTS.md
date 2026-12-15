@@ -25,7 +25,7 @@ AppDelegate ► FloatingPanelController ► FloatingPillPanel (NSPanel) hosting 
 - `docs/` — ADRs and technical references. User-visible changes go in `CHANGELOG.md` under `[Unreleased]`. `plans/` is a local, git-ignored working folder: once a plan ships, record the decision in an ADR and the behavior in `docs/` and the changelog.
 - `DesignSystem/` — `GraphiteTokens`, `GraphiteGlassModifier`, `GraphiteProgressBar`, `SpringCurves`.
 - `UI/Popover/` (+ `UI/Shared/TimeFormatting`) — popover views. `UI/FloatingPill/` — pill views; `PillPresentation` is the testable model of what the pill shows.
-- `scripts/run.sh` — build + bundle + launch. `scripts/make-release.sh` — universal release build, ad-hoc sign, pack `dist/FokusKerja-<version>.dmg` (version from `Info.plist`). `dist/`, `.build/` are git-ignored outputs.
+- `scripts/run.sh` — build + bundle + launch. `scripts/make-release.sh` — universal release build, ad-hoc sign, pack `dist/FokusKerja-<version>.dmg` (version from `Info.plist`). `scripts/release-notes.sh <version>` prints that version's `CHANGELOG.md` section. Pushing a `v*` tag runs `.github/workflows/release.yml` (tests, build, draft GitHub release); `RELEASE_TAG` makes `make-release.sh` fail when the tag and `Info.plist` version differ. `dist/`, `.build/` are git-ignored outputs.
 
 ## Development Commands
 ```bash

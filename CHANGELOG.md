@@ -6,6 +6,14 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A **Release** workflow: pushing a `v*` tag tests the code, builds the universal DMG and opens a
+  draft GitHub release with the DMG, its SHA-256 and the notes from this file. It refuses a tag
+  that does not match the version in `Info.plist`.
+- An **Uninstall** section in the README (including removing the Claude Code hook first), and a
+  Terminal alternative for opening the unnotarized app.
+
 ### Changed
 
 - Saved progress (XP, level, streak, today's focus time and your settings) now loads even when a
@@ -19,6 +27,8 @@ All notable changes to FokusKerja are recorded here. The format follows
 - The app bundle now declares its category (Productivity) and a copyright line. The copyright
   line is what Finder's Get Info and the standard About panel display.
 - The package builds in the Swift 6 language mode.
+- The release script checks that the DMG holds both Apple Silicon and Intel code, verifies the
+  DMG, and no longer uses the deprecated `codesign --deep`.
 
 ### Fixed
 
