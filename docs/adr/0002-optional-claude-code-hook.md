@@ -16,7 +16,7 @@ Passive observation (ADR 0001) cannot tell "finished" from "blocked on a permiss
 
 ## Consequences
 
-- The app writes to another tool's configuration. That is only acceptable because every edit is previewed, confirmed with a button, backed up, validated and reversible, and because the file is never read unless Claude Code is enabled and the drawer is open.
+- The app writes to another tool's configuration. That is only acceptable because every edit is previewed, confirmed with a button, backed up, validated and reversible, and because the file is never read unless Claude Code is enabled and the drawer is open. The one exception is a removal the user starts from "Remove All Data & Hook…" in the status item menu: that opens the drawer on the removal preview even with Claude Code switched off, because the user has just asked for exactly that edit. Whether a hook exists at all is known from the app's own receipt, without reading the file.
 - Orca and Claude Code may write the same file; the installer aborts if it changed between reading and writing.
 - `PostToolUse` is one of the closing events, so the script runs once per tool call (async, a few milliseconds each).
 - A new Claude Code release can rename events or change the payload; the script then records nothing and the bot falls back to the passive states.

@@ -194,7 +194,7 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 ## Menu Bar Item
 
 * **Glyph:** the Hero Focus Ring as an `18 × 18 pt` monochrome template image (faint `0.32` track, `2.2 pt` arc from 12 o'clock, `2.2 pt` core dot), tinted by the system for light/dark menu bars. Idle shows a 75% arc, running and paused follow session progress, overtime closes the ring. Overtime is never signalled by color; the countdown switches to `+MM:SS`.
-* **Behavior:** click toggles the popover, right-click opens a `Quit FokusKerja` menu. The popover is centered under the item, clamped `8 pt` from the screen edges, `2 pt` below the menu bar.
+* **Behavior:** click toggles the popover, right-click (or control-click) opens a menu: `About FokusKerja`, `Check for Updates…`, a `Launch at Login` checkmark, `Remove All Data & Hook…`, and `Quit FokusKerja` (⌘Q), with separators between the groups. The popover is centered under the item, clamped `8 pt` from the screen edges, `2 pt` below the menu bar.
 
 ## Agent Bots
 
