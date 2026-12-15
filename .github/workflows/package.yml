@@ -1,0 +1,50 @@
+name: Package
+
+# Builds the release DMG on a runner whenever something that goes into it changes, so a broken
+# release script or installer asset shows up on the pull request and not on the day of a release.
+# The DMG is attached to the run for 7 days: download it to try the real installer window.
+on:
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "Resources/**"
+      - "Info.plist"
+      - "Package.swift"
+      - ".github/workflows/package.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "Resources/**"
+      - "Info.plist"
+      - "Package.swift"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dmg:
+    # Pinned like ci.yml so image upgrades are deliberate.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build the DMG
+        run: ./scripts/make-release.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FokusKerja-dmg
+          path: dist/FokusKerja-*.dmg
+          if-no-files-found: error
+          retention-days: 7

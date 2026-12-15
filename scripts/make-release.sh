@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds a universal (arm64 + x86_64) release build of FokusKerja, ad-hoc signs it and packs it
-# into dist/FokusKerja-<version>.dmg together with an /Applications shortcut.
+# into dist/FokusKerja-<version>.dmg: the app, an /Applications shortcut, and the installer window
+# design from scripts/dmg.
 #
 # Set RELEASE_TAG (for example v0.3.0) to refuse building when the tag and the version in
 # Info.plist disagree. The release workflow always sets it.
@@ -45,10 +46,30 @@ esac
 echo "Packing ${DMG}..."
 cp -R "$APP_BUNDLE" "$STAGING/"
 ln -s /Applications "$STAGING/Applications"
+# The installer window: a picture behind the icons, and Finder's layout for it (committed, see
+# scripts/dmg/regenerate-layout.sh). Dot files, so Finder keeps them out of sight. The layout names
+# the volume ("FokusKerja") and the file ".background.tiff", so neither may change on its own.
+cp scripts/dmg/background.tiff "$STAGING/.background.tiff"
+cp scripts/dmg/DS_Store.template "$STAGING/.DS_Store"
+cp Resources/AppIcon.icns "$STAGING/.VolumeIcon.icns"
 rm -f "$DMG"
-hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING" -ov -format UDZO "$DMG" >/dev/null
+# Two steps, because the "custom volume icon" flag has to be set on the mounted volume: it does not
+# carry over from the staging folder. Build a writable image, flag it, then compress it.
+WRITABLE="${RELEASE_DIR}/${APP_NAME}-writable.dmg"
+MOUNT="$(mktemp -d /tmp/fk-release-mount.XXXXXX)"
+hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING" -ov -format UDRW "$WRITABLE" >/dev/null
+hdiutil attach -nobrowse -noverify -mountpoint "$MOUNT" "$WRITABLE" >/dev/null 2>&1
+SetFile -a C "$MOUNT"
+for attempt in 1 2 3 4 5; do   # Spotlight can hold the volume for a moment
+    hdiutil detach "$MOUNT" >/dev/null 2>&1 && break
+    [ "$attempt" = 5 ] && { hdiutil detach -force "$MOUNT" >/dev/null 2>&1 || true; }
+    sleep 1
+done
+hdiutil convert "$WRITABLE" -format UDZO -ov -o "$DMG" >/dev/null
+rm -f "$WRITABLE"
 rm -rf "$STAGING"
 hdiutil verify "$DMG" >/dev/null
+./scripts/dmg/verify-dmg.sh "$DMG"
 
 echo
 echo "Done: ${DMG} ($(du -h "$DMG" | cut -f1))"
