@@ -43,6 +43,15 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
+- **Keyboard.** **⌃⌥F** opens or closes the popover from any app. It needs no extra permission, but
+  macOS does not stop two apps from claiming the same combination, so if another app also uses
+  ⌃⌥F, both will react. In the popover: **Space** starts, pauses or resumes (not while you are
+  typing in the task field, and not in overtime), **⌘↩** is Back to Focus (overtime only), **⌘P**
+  shows or hides the floating pill. Holding a key does not repeat the action.
+- **Notifications when they matter.** FokusKerja asks for permission the first time you start a
+  session, not when it launches. If notifications are off (refused, or allowed with alerts turned
+  off), the popover says that overtime only plays a sound and offers **Open Settings**. The row
+  stays until you dismiss it with ✕ or turn notifications back on; a dismissal is remembered.
 - **Agent Bots (optional).** Turn on omp or Claude Code in **Quotas & Durations** to see when
   it's working or waiting for you. FokusKerja checks the last entry type in session files and
   never stores or shows conversation text. A finished turn during Scrolling or Coffee gets a

@@ -21,6 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var popoverController: PopoverPanelController?
     private let launchAtLogin = LaunchAtLogin()
     private var removeAllDataFlow: RemoveAllDataFlow?
+    let notificationPermission = NotificationPermission()
+    private var globalHotKey: GlobalHotKey?
+    private var activationObserver: NSObjectProtocol?
     private var isCheckingForUpdates = false
 
     override init() {
@@ -57,6 +60,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let popover = PopoverPanelController(
             visibility: popoverVisibility,
             anchorFrame: { statusItem.anchorFrame },
+            shortcutHandler: { [weak self] shortcut in
+                guard let self else { return false }
+                return shortcut.perform(on: engine, togglePill: { self.togglePill() })
+            },
             makeContent: { [weak self] reportWindowHeight in
                 self?.makePopoverContent(reportWindowHeight: reportWindowHeight) ?? NSView()
             }
@@ -82,7 +89,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popoverController = popover
         agentNudger = nudger
         statusItem.start()
-        feedback.prepare()
+        // No permission prompt at launch: it is asked the first time a session starts, when the
+        // user can see why (`TimerEngine.start`).
+
+        // The permission prompt takes the app out of focus; look again when it comes back.
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in await self?.notificationPermission.refresh() }
+        }
+
+        globalHotKey = GlobalHotKey(combo: .togglePopover) { [weak self] in
+            self?.popoverController?.toggle()
+        }
         Task { await claudeHookStatus.refreshScriptAtLaunch() }
     }
 
@@ -122,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         .environment(claudeHookStatus)
         .environment(agentNudges)
         .environment(popoverVisibility)
+        .environment(notificationPermission)
         let hosting = NSHostingView(rootView: root)
         // The panel is sized explicitly; the hosting view must not impose its own limits.
         hosting.sizingOptions = []

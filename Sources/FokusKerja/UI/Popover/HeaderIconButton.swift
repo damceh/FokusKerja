@@ -4,6 +4,9 @@ struct HeaderIconButton: View {
     let symbol: String
     let label: String
     let tint: Color
+    /// Shown as the tooltip. Defaults to `label`; use it to add a keyboard shortcut that VoiceOver
+    /// should not read as part of the name.
+    var help: String?
     let action: (() -> Void)?
 
     @State private var isHovering = false
@@ -28,6 +31,6 @@ struct HeaderIconButton: View {
         .onHover { isHovering = $0 }
         .adaptiveAnimation(SpringCurves.hoverCrossfade, value: isHovering)
         .accessibilityLabel(label)
-        .help(label)
+        .help(help ?? label)
     }
 }

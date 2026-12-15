@@ -16,6 +16,7 @@ struct HeroOvertimeControls: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.tactilePress)
+            .help("Back to Focus (⌘↩)")
 
             Button { engine.snoozeOvertime() } label: {
                 Text("Snooze \(TimerEngine.defaultSnoozeMinutes)m")
