@@ -220,7 +220,7 @@ under `.agents/` are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.
 
 ## Status and known limitations
 
-Version `0.1.0`. It's a personal project built around my own workflow, so it may have rough edges on
+Version `0.2.0`. It's a personal project built around my own workflow, so it may have rough edges on
 other setups. Not yet verified:
 
 - Multiple displays and the popover over full-screen Spaces
