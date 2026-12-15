@@ -60,7 +60,10 @@ struct StatusItemMenuTests {
         #expect(item.state == .off)
 
         service.status = status   // changed in System Settings while the menu was closed
-        controller.menuNeedsUpdate(controller.menu)
+        // The way AppKit does it when the menu is about to open: through the installed delegate.
+        let delegate = try #require(controller.menu.delegate)
+        #expect(delegate === controller)
+        delegate.menuNeedsUpdate?(controller.menu)
 
         #expect(item.state == expected)
     }

@@ -26,6 +26,9 @@ final class ClaudeHookStatus {
 
     /// Called once when the hook was removed while a removal was requested.
     @ObservationIgnored var onRemovalFinished: (() -> Void)?
+    /// `true` while the edit that removes the hook for a requested removal is under way. Backing out
+    /// (closing the popover) cannot cancel an edit that already started, and must not lose its result.
+    @ObservationIgnored private var isRemovalCommitted = false
 
     @ObservationIgnored private let files: Files
     @ObservationIgnored private let defaults: UserDefaults
@@ -44,7 +47,10 @@ final class ClaudeHookStatus {
     var hasInstallReceipt: Bool { defaults.bool(forKey: Self.installedKey) }
 
     func requestRemoval() { isRemovalRequested = true }
-    func cancelRemoval() { isRemovalRequested = false }
+    func cancelRemoval() {
+        guard !isRemovalCommitted else { return }
+        isRemovalRequested = false
+    }
 
     func update(claudeEnabled: Bool, drawerOpen: Bool) async {
         guard !Task.isCancelled else { return }
@@ -133,12 +139,15 @@ final class ClaudeHookStatus {
     private func edit(installing: Bool) async {
         guard canReadSettings, !isBusy, !Task.isCancelled, let preview else { return }
         isBusy = true
+        let completesRemoval = !installing && isRemovalRequested
+        if completesRemoval { isRemovalCommitted = true }
+        defer { isRemovalCommitted = false }
         do {
             let backupName = try await files.edit(installing: installing, confirming: preview)
             defaults.set(installing, forKey: Self.installedKey)
             defaults.set(!installing, forKey: Self.declinedKey)
             isBusy = false
-            if !installing, isRemovalRequested {
+            if completesRemoval {
                 isRemovalRequested = false
                 onRemovalFinished?()
             }
@@ -151,6 +160,9 @@ final class ClaudeHookStatus {
             }
         } catch {
             isBusy = false
+            // The edit failed and nobody is looking at the drawer: drop the request instead of
+            // leaving removal controls to appear the next time it opens.
+            if completesRemoval, !canReadSettings { isRemovalRequested = false }
             guard canReadSettings else { return }
             if phase == .unavailable {
                 await startPreview().value

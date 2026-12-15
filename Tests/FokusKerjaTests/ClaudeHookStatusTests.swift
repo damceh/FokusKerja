@@ -366,4 +366,36 @@ final class ClaudeHookStatusTests {
         #expect(finished == 1)
         #expect(status.isRemovalRequested == false)
     }
+
+    @Test func backingOutWhileTheHookIsBeingRemovedStillFinishesTheRemovalRequest() async throws {
+        let gate = LockedBox(false)          // arms the block only for the removal edit
+        let reached = DispatchSemaphore(value: 0)
+        let proceed = DispatchSemaphore(value: 0)
+        let status = makeStatus(beforeReplace: {
+            guard gate.value else { return }
+            reached.signal()
+            proceed.wait()
+        })
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        await status.install()
+        var finished = 0
+        status.onRemovalFinished = { finished += 1 }
+        status.requestRemoval()
+        gate.mutate { $0 = true }
+
+        let removal = Task { await status.remove() }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                reached.wait()
+                continuation.resume()
+            }
+        }
+        // The edit is under way. The popover closes now, which asks to cancel the request.
+        status.cancelRemoval()
+        proceed.signal()
+        await removal.value
+
+        #expect(finished == 1)
+        #expect(try String(contentsOf: settings, encoding: .utf8) == original)
+    }
 }

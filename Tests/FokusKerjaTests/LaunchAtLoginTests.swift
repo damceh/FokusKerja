@@ -105,4 +105,15 @@ struct LaunchAtLoginTests {
 
         #expect(launch.menuState == .off)
     }
+
+    @Test func aFailedUnregisterIsReportedAndTheSystemStatusStaysEnabled() {
+        let service = FakeLoginItemService(.enabled)
+        service.unregisterError = Boom()
+        let launch = LaunchAtLogin(service: service)
+
+        #expect(launch.toggle() == .failed)
+
+        #expect(service.unregisterCalls == 1)
+        #expect(launch.menuState == .on)
+    }
 }

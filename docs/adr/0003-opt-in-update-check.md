@@ -6,7 +6,7 @@ status: accepted
 
 FokusKerja is distributed as an ad-hoc signed DMG on GitHub, with no Apple Developer ID. Until now it made no network request at all, so a user could only learn about a new version by visiting the releases page. "Check for Updates…" in the status item menu closes that gap with one request, made only when the user chooses it.
 
-The request is a bare `GET https://api.github.com/repos/damceh/FokusKerja/releases/latest` with `Accept` and `User-Agent: FokusKerja` headers, no body, no cookies, no credentials and no identifier. It runs in an ephemeral `URLSession` that keeps nothing. The answer is read for one field, `tag_name`, which must be a plain version (`1.2.3`). The result is either "up to date", or an alert offering the release page. The page link is built from the validated version, never copied from the response, so a hostile answer cannot send the user elsewhere. Nothing is downloaded or installed.
+The request is a bare `GET https://api.github.com/repos/damceh/FokusKerja/releases/latest` with `Accept` and `User-Agent: FokusKerja` headers, no body, no cookies, no credentials and no identifier. It runs in an ephemeral `URLSession` that keeps nothing. The answer is read for one field, `tag_name`, which must be a plain numeric version of one to three parts (`1`, `1.2` or `1.2.3`), with an optional leading lowercase `v` as in this repository's `v0.2.0` tags. A tag with anything else in it (`1.2.3-rc1`, `nightly`) is reported as a failure, not guessed at. The result is either "up to date", or an alert offering the release page. The page link is built from the validated version, never copied from the response, so a hostile answer cannot send the user elsewhere. Nothing is downloaded or installed.
 
 ## Considered options
 

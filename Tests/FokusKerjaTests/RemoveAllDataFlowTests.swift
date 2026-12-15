@@ -94,7 +94,8 @@ struct RemoveAllDataFlowTests {
         s.flow.start()
 
         s.status.onRemovalFinished?()
-        await Task.yield()
+        // The flow continues in its own main-actor task; wait for it instead of guessing one yield.
+        for _ in 0..<1_000 where s.spy.quit == 0 { await Task.yield() }
 
         #expect(s.prompts.confirmAsked == 1)
         #expect(s.spy.erased == 1)
@@ -135,5 +136,25 @@ struct RemoveAllDataFlowTests {
 
         #expect(s.prompts.reported == [[.supportFolder]])
         #expect(s.spy.quit == 1)
+    }
+
+    @Test func afterAFailureTheEraseRunsOnceMoreBecauseTheReportDialogRunsAModalLoop() {
+        let s = makeSetup(hookInstalled: false)
+        defer { s.scratch.cleanUp() }
+        s.spy.failures = [.loginItem]
+
+        s.flow.start()
+
+        // Anything the app wrote back while the dialog was open is erased again before quitting.
+        #expect(s.spy.erased == 2)
+    }
+
+    @Test func aCleanEraseRunsOnlyOnce() {
+        let s = makeSetup(hookInstalled: false)
+        defer { s.scratch.cleanUp() }
+
+        s.flow.start()
+
+        #expect(s.spy.erased == 1)
     }
 }

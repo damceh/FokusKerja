@@ -34,6 +34,7 @@ struct UpdateAlertContentTests {
         #expect(content.title == "Couldn’t check for updates")
         #expect(!content.message.isEmpty)
         #expect(content.primaryButton == "Open Releases Page")
+        #expect(content.secondaryButton == "Cancel")
         #expect(content.link == UpdateChecker.releasesPage)
     }
 

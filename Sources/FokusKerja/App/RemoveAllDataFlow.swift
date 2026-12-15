@@ -67,9 +67,13 @@ final class RemoveAllDataFlow {
     private func confirmAndErase() {
         guard prompts.confirmErase() else { return }
         let failures = erase()
-        if !failures.isEmpty { prompts.report(failures) }
-        // Quit even after a partial failure: the preferences are already gone, and a running app
-        // would write its state back.
+        if !failures.isEmpty {
+            prompts.report(failures)
+            // The report is a modal alert, and a modal loop lets the running app write its state
+            // back. Erase once more, which also retries the step that failed, before quitting.
+            _ = erase()
+        }
+        // Quit even after a partial failure: a running app would keep writing its state.
         quit()
     }
 }

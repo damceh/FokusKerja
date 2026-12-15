@@ -119,9 +119,15 @@ Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
 
 ## Uninstall
 
-The quickest way: right-click the menu-bar item and choose **Remove All Data & Hook…**. It takes
-the Claude Code hook out first (you see what changes before it is edited), then, after one more
-confirmation, deletes FokusKerja's data and quits. Then move `FokusKerja.app` to the Trash.
+The quickest way: right-click the menu-bar item and choose **Remove All Data & Hook…**. If you added
+the Claude Code hook, it offers to take it out first (you see what changes before it is edited),
+then, after one more confirmation, deletes FokusKerja's data and quits. Then move `FokusKerja.app`
+to the Trash.
+
+If you choose **Continue Without Removing**, FokusKerja's data and the hook script are deleted but
+the hook entry stays in `~/.claude/settings.json`. Claude Code keeps calling the missing script,
+which does nothing harmful, but the entry stays until you remove it yourself. It is better to take
+the hook out first.
 
 By hand:
 
