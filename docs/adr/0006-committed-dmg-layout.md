@@ -6,7 +6,7 @@ status: accepted
 
 FokusKerja is distributed as an ad-hoc signed DMG, and every new user meets Gatekeeper's block on the first launch. The DMG window is the one place the project controls before that moment, so it does two jobs: it shows the drag to Applications, and it prints the first-launch steps (System Settings › Privacy & Security › Open Anyway, and right-click › Open on macOS 14), in English with an Indonesian line under each.
 
-The window is made of three committed files in `scripts/dmg/`: `background.tiff` (the picture, 1x and 2x in one file), `DS_Store.template` (Finder's layout: window size, icon positions and the link to the picture) and the settings that produced them. `make-release.sh` copies the picture to `.background.tiff` and the layout to `.DS_Store` in the image, and needs no extra package: `hdiutil`, `SetFile`, `diskutil` and `GetFileInfo`, which come with macOS and Xcode's command line tools, build and check the image.
+The window is two committed assets in `scripts/dmg/`: `background.tiff` (the picture, 1x and 2x in one file) and `DS_Store.template` (Finder's layout: window size, icon positions and the link to the picture). They are generated from `render-background.swift` (the picture), `dmg-settings.py` (the layout), `requirements.txt` (the pinned tools) and `regenerate-layout.sh`, which runs them; regenerating updates both assets, and the release build copies only the two assets. `make-release.sh` copies the picture to `.background.tiff` and the layout to `.DS_Store` in the image, and needs no extra package: `hdiutil`, `SetFile`, `diskutil` and `GetFileInfo`, which come with macOS and Xcode's command line tools, build and check the image.
 
 ## Considered options
 
