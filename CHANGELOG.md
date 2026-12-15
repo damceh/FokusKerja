@@ -12,9 +12,10 @@ All notable changes to FokusKerja are recorded here. The format follows
   future version adds new fields to it. Before, a single added field would have reset everything
   to zero without a word.
 - If saved data ever cannot be read, FokusKerja keeps a copy of it before starting fresh, and logs
-  the reason, instead of silently overwriting it. The copy is
-  `com.fokuskerja.macos.state.v1.unreadable` in its preferences; it is never overwritten, and a
-  later, different failure goes to `….unreadable.latest`.
+  the reason, instead of silently overwriting it. The first copy is
+  `com.fokuskerja.macos.state.v1.unreadable` in its preferences and is never overwritten. A
+  later, different failure goes to `com.fokuskerja.macos.state.v1.unreadable.latest`, which keeps
+  only the newest such copy.
 - The app bundle now declares its category (Productivity) and a copyright line. The copyright
   line is what Finder's Get Info and the standard About panel display.
 - The package builds in the Swift 6 language mode.
