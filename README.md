@@ -91,8 +91,10 @@ focus from whatever you're typing in.
 
 1. Download `FokusKerja-<version>.dmg` from the
    [latest release](https://github.com/damceh/FokusKerja/releases/latest).
-2. Open it and drag **FokusKerja** into **Applications**.
-3. Open the app. It lives in the menu bar and has no Dock icon.
+2. Check it: the release notes list the DMG's SHA-256, and `shasum -a 256 FokusKerja-<version>.dmg`
+   must print the same value. Do this before you get past the warning below.
+3. Open the DMG and drag **FokusKerja** into **Applications**.
+4. Open the app. It lives in the menu bar and has no Dock icon.
 
 > [!IMPORTANT]
 > FokusKerja is not notarized by Apple, so macOS blocks it the first time. This is expected for an
@@ -102,10 +104,30 @@ focus from whatever you're typing in.
 >   **System Settings > Privacy & Security**, scroll to the message about FokusKerja and click
 >   **Open Anyway**.
 > - **macOS 14:** right-click the app and choose **Open**, then **Open** again.
+> - **Any version, from Terminal:** after checking the DMG (step 2),
+>   `xattr -dr com.apple.quarantine /Applications/FokusKerja.app` removes the quarantine flag, and
+>   you can open the app normally.
 >
 > If you'd rather not, [build it from source](#build-from-source). It takes a minute.
 
 Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
+
+## Uninstall
+
+1. **Remove the Claude Code hook first, if you added one.** Open the popover, open **Quotas &
+   Durations** with Claude Code switched on, choose **Remove hook** and confirm. The hook entries
+   live in `~/.claude/settings.json`, outside the app, so deleting the app does not remove them.
+2. Quit FokusKerja (right-click the menu-bar item, then **Quit FokusKerja**) and move
+   `FokusKerja.app` to the Trash.
+3. Optional, to delete your XP, streaks, settings and the hook script:
+
+   ```bash
+   defaults delete com.fokuskerja.macos
+   rm -rf ~/Library/Application\ Support/FokusKerja
+   ```
+
+macOS may keep a notification permission entry for FokusKerja in **System Settings >
+Notifications** after the app is gone. It is harmless, and macOS removes it at its own pace.
 
 ## How it works
 
@@ -200,6 +222,17 @@ swift test      # unit tests (XCTest + Swift Testing)
 ./scripts/run.sh            # build, bundle and launch a debug app
 ./scripts/make-release.sh   # universal release build packed into dist/FokusKerja-<version>.dmg
 ```
+
+To publish a release: raise `CFBundleShortVersionString` in `Info.plist`, move the `[Unreleased]`
+notes in `CHANGELOG.md` under the new version, merge to `main`, then push a tag that matches it:
+
+```bash
+git tag v0.3.0 && git push origin v0.3.0
+```
+
+The **Release** workflow tests the code, builds the DMG with the same script, and opens a **draft**
+GitHub release with the DMG, its SHA-256 and the CHANGELOG notes. It fails if the tag and
+`Info.plist` disagree. Review the draft and publish it.
 
 ```text
 Sources/FokusKerja/
