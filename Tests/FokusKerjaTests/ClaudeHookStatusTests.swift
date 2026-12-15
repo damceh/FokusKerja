@@ -301,4 +301,69 @@ final class ClaudeHookStatusTests {
         await launch()
         #expect(try String(contentsOf: script, encoding: .utf8) == old)
     }
+
+    // MARK: Removal requested from the menu ("Remove All Data & Hook…")
+
+    @Test func theInstallReceiptIsReadFromTheAppsOwnPreferencesWithoutTouchingSettings() async throws {
+        let status = makeStatus(clock: {
+            Issue.record("The receipt must not read settings.json")
+            return .now
+        })
+        #expect(status.hasInstallReceipt == false)
+
+        scratch.defaults.set(true, forKey: "com.fokuskerja.macos.agents.claudeHook.installed.v1")
+
+        #expect(status.hasInstallReceipt)
+        #expect(status.phase == .unavailable)
+        #expect(try String(contentsOf: settings, encoding: .utf8) == original)
+    }
+
+    @Test func aRemovalRequestLetsTheHookBeRemovedWithClaudeSwitchedOffAndReportsWhenDone() async throws {
+        let status = makeStatus()
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        await status.install()
+        var finished = 0
+        status.onRemovalFinished = { finished += 1 }
+        status.requestRemoval()
+        #expect(status.isRemovalRequested)
+
+        await status.remove()
+
+        #expect(finished == 1)
+        #expect(status.isRemovalRequested == false)
+        #expect(try String(contentsOf: settings, encoding: .utf8) == original)
+    }
+
+    @Test func removingTheHookByHandDoesNotReportAFinishedRemovalRequest() async throws {
+        let status = makeStatus()
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        await status.install()
+        var finished = 0
+        status.onRemovalFinished = { finished += 1 }
+
+        await status.remove()
+
+        #expect(finished == 0)
+    }
+
+    @Test func cancellingARemovalRequestClearsIt() {
+        let status = makeStatus()
+        status.requestRemoval()
+        status.cancelRemoval()
+        #expect(status.isRemovalRequested == false)
+    }
+
+    @Test func aRemovalRequestFinishesAtOnceWhenTheHookIsAlreadyGone() async throws {
+        // The receipt says installed, but the entry was removed by hand since.
+        scratch.defaults.set(true, forKey: "com.fokuskerja.macos.agents.claudeHook.installed.v1")
+        let status = makeStatus()
+        var finished = 0
+        status.onRemovalFinished = { finished += 1 }
+        status.requestRemoval()
+
+        await status.update(claudeEnabled: true, drawerOpen: true)
+
+        #expect(finished == 1)
+        #expect(status.isRemovalRequested == false)
+    }
 }

@@ -43,7 +43,8 @@ final class RecordingFeedback: FeedbackService {
 /// asynchronously, so deleting it afterwards races and cannot be relied on.
 struct ScratchDefaults {
     let defaults: UserDefaults
-    private let suitePath: String
+    /// The suite name, an absolute path in the temporary directory.
+    let suitePath: String
 
     init() {
         let directory = FileManager.default.temporaryDirectory.appending(path: "fokuskerja-tests", directoryHint: .isDirectory)
