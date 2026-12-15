@@ -17,11 +17,14 @@ struct GamificationState: Codable, Equatable, Sendable {
     /// Lenient: fields missing from older saved data take their defaults (see `LenientDecoding`).
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        totalXP = try c.decode(.totalXP, default: 0)
-        currentLevel = try c.decode(.currentLevel, default: 1)
-        streakDays = try c.decode(.streakDays, default: 0)
-        isCleanDay = try c.decode(.isCleanDay, default: true)
-        lastActiveDate = try c.decode(.lastActiveDate, default: Date.now)
+        let defaults = GamificationState()
+        totalXP = try c.decode(.totalXP, default: defaults.totalXP)
+        currentLevel = try c.decode(.currentLevel, default: defaults.currentLevel)
+        streakDays = try c.decode(.streakDays, default: defaults.streakDays)
+        isCleanDay = try c.decode(.isCleanDay, default: defaults.isCleanDay)
+        // An unknown date must not look like "active today", or the daily reset would be skipped
+        // and yesterday's counters would carry over. A date in the past always triggers the reset.
+        lastActiveDate = try c.decode(.lastActiveDate, default: Date.distantPast)
         lastStreakAwardDate = try c.decodeIfPresent(Date.self, forKey: .lastStreakAwardDate)
     }
 

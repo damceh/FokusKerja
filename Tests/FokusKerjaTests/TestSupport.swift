@@ -54,6 +54,8 @@ struct ScratchDefaults {
 
     func cleanUp() {
         defaults.removePersistentDomain(forName: suitePath)
+        // Best effort: cfprefsd may still write the file after this. That only leaves a stray
+        // file in the temporary directory, which the OS clears; Preferences stays untouched.
         try? FileManager.default.removeItem(atPath: suitePath + ".plist")
     }
 }

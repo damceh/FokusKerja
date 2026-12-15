@@ -9,7 +9,7 @@ import os
 ///
 /// Saved progress must never vanish silently: models decode leniently (a missing field takes its
 /// default), and data that still cannot be decoded is copied to `unreadableKey(for:)` before the
-/// app starts fresh.
+/// app starts fresh. An existing copy is never overwritten.
 final class DailyStore {
     static let defaultKey = "com.fokuskerja.macos.state.v1"
 
@@ -45,7 +45,10 @@ final class DailyStore {
         do {
             return applyingDailyReset(try decoder.decode(PersistedState.self, from: data))
         } catch {
-            defaults.set(data, forKey: Self.unreadableKey(for: key))
+            // Keep the first copy: it is the data that was lost, and later failures are more likely
+            // to be fallout from it than something worth more.
+            let aside = Self.unreadableKey(for: key)
+            if defaults.data(forKey: aside) == nil { defaults.set(data, forKey: aside) }
             Self.logger.error("Saved state is unreadable and was kept aside: \(String(describing: error), privacy: .public)")
             return fresh
         }
