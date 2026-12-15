@@ -19,6 +19,16 @@ final class ClaudeHookStatus {
     private(set) var phase: Phase = .unavailable
     private(set) var preview: ClaudeHookInstaller.Preview?
     private(set) var isBusy = false
+    /// `true` from the moment the user chooses "Remove All Data & Hook…" until the hook is removed
+    /// or they back out. While it is on, the removal controls show even with Claude Code switched
+    /// off, because the user has just asked for exactly that edit.
+    private(set) var isRemovalRequested = false
+
+    /// Called once when the hook was removed while a removal was requested.
+    @ObservationIgnored var onRemovalFinished: (() -> Void)?
+    /// `true` while the edit that removes the hook for a requested removal is under way. Backing out
+    /// (closing the popover) cannot cancel an edit that already started, and must not lose its result.
+    @ObservationIgnored private var isRemovalCommitted = false
 
     @ObservationIgnored private let files: Files
     @ObservationIgnored private let defaults: UserDefaults
@@ -31,6 +41,16 @@ final class ClaudeHookStatus {
     }
 
     isolated deinit { previewTask?.cancel() }
+
+    /// Whether FokusKerja's own receipt says it added the hook. Reads only FokusKerja's preferences,
+    /// never `settings.json`, so it is safe to ask at any time.
+    var hasInstallReceipt: Bool { defaults.bool(forKey: Self.installedKey) }
+
+    func requestRemoval() { isRemovalRequested = true }
+    func cancelRemoval() {
+        guard !isRemovalCommitted else { return }
+        isRemovalRequested = false
+    }
 
     func update(claudeEnabled: Bool, drawerOpen: Bool) async {
         guard !Task.isCancelled else { return }
@@ -93,6 +113,11 @@ final class ClaudeHookStatus {
                 if self.defaults.bool(forKey: Self.installedKey) != installed {
                     self.defaults.set(installed, forKey: Self.installedKey)
                 }
+                if !installed, self.isRemovalRequested {
+                    // The hook is already gone, so there is nothing left to remove.
+                    self.isRemovalRequested = false
+                    self.onRemovalFinished?()
+                }
                 if installed {
                     self.preview = current
                     self.phase = .installed(backupName: backupName)
@@ -114,11 +139,18 @@ final class ClaudeHookStatus {
     private func edit(installing: Bool) async {
         guard canReadSettings, !isBusy, !Task.isCancelled, let preview else { return }
         isBusy = true
+        let completesRemoval = !installing && isRemovalRequested
+        if completesRemoval { isRemovalCommitted = true }
+        defer { isRemovalCommitted = false }
         do {
             let backupName = try await files.edit(installing: installing, confirming: preview)
             defaults.set(installing, forKey: Self.installedKey)
             defaults.set(!installing, forKey: Self.declinedKey)
             isBusy = false
+            if completesRemoval {
+                isRemovalRequested = false
+                onRemovalFinished?()
+            }
             guard canReadSettings else { return }
             if installing {
                 await startPreview(backupName: backupName).value
@@ -128,6 +160,9 @@ final class ClaudeHookStatus {
             }
         } catch {
             isBusy = false
+            // The edit failed and nobody is looking at the drawer: drop the request instead of
+            // leaving removal controls to appear the next time it opens.
+            if completesRemoval, !canReadSettings { isRemovalRequested = false }
             guard canReadSettings else { return }
             if phase == .unavailable {
                 await startPreview().value

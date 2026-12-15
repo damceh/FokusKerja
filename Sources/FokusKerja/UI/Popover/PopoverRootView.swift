@@ -10,6 +10,7 @@ import SwiftUI
 struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(AgentSettings.self) private var agentSettings
+    @Environment(ClaudeHookStatus.self) private var hookStatus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawerExpanded = false
     @State private var contentHeight = PopoverRootView.minimumHeight
@@ -68,6 +69,18 @@ struct PopoverRootView: View {
         .onChange(of: windowHeight) { _, newHeight in
             onWindowHeightChange(newHeight)
         }
+        // "Remove All Data & Hook…" sends the user to the hook controls in the drawer.
+        .onChange(of: hookStatus.isRemovalRequested) { _, requested in
+            if requested { expandDrawer() }
+        }
+        .onAppear {
+            if hookStatus.isRemovalRequested { expandDrawer() }
+        }
+    }
+
+    private func expandDrawer() {
+        guard !isDrawerExpanded else { return }
+        toggleDrawer()
     }
 
     private func toggleDrawer() {

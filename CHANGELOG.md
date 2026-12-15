@@ -8,6 +8,17 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Added
 
+- **A fuller right-click menu** on the menu-bar item: About FokusKerja, Check for Updates…, Launch
+  at Login, Remove All Data & Hook…, and Quit (⌘Q).
+  - **Check for Updates…** makes one request to GitHub, only when you choose it, and offers the
+    release page when a newer version exists. It never downloads or installs anything. This is the
+    app's only network request ([ADR 0003](docs/adr/0003-opt-in-update-check.md)).
+  - **Launch at Login** uses the system login item (off until you turn it on). The checkmark
+    always follows System Settings > General > Login Items.
+  - **Remove All Data & Hook…** offers to remove the Claude Code hook first if FokusKerja added
+    one (you review the change in the drawer, as before), then asks once more, deletes your XP,
+    streaks, settings and the hook script, and quits. If you choose Continue Without Removing,
+    the hook entry, if it is still there, stays in `~/.claude/settings.json`.
 - A **Release** workflow: pushing a `v*` tag tests the code, builds the universal DMG and opens a
   draft GitHub release with the DMG, its SHA-256 and the notes from this file. It refuses a tag
   that does not match the version in `Info.plist`.

@@ -58,8 +58,11 @@ how much time goes to scrolling.
     and removes only FokusKerja's entries. The three newest backups stay next to `settings.json`;
     the script stays in the app's folder, so remove the hook before deleting the app. Turning off
     the bot alone doesn't remove the hook.
-- **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
-  access, no telemetry. Everything is stored locally.
+- **Native and quiet.** Menu-bar icon with a live countdown and Reduce Motion support. Everything is
+  stored locally, and there is no telemetry. The only network request is **Check for Updates…**, and
+  only when you choose it from the right-click menu (see [ADR 0003](docs/adr/0003-opt-in-update-check.md)).
+- **The right-click menu.** About, Check for Updates…, Launch at Login (off until you turn it on),
+  Remove All Data & Hook…, and Quit.
 
 ## A quick tour
 
@@ -96,6 +99,8 @@ focus from whatever you're typing in.
 3. Open the DMG and drag **FokusKerja** into **Applications**.
 4. Open the app. It lives in the menu bar and has no Dock icon.
 
+To update later, right-click the menu-bar item and choose **Check for Updates…**, then repeat these steps.
+
 > [!IMPORTANT]
 > FokusKerja is not notarized by Apple, so macOS blocks it the first time. This is expected for an
 > independent app.
@@ -113,6 +118,18 @@ focus from whatever you're typing in.
 Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
 
 ## Uninstall
+
+The quickest way: right-click the menu-bar item and choose **Remove All Data & Hook…**. If you added
+the Claude Code hook, it offers to take it out first (you see what changes before it is edited),
+then, after one more confirmation, deletes FokusKerja's data and quits. Then move `FokusKerja.app`
+to the Trash.
+
+If you choose **Continue Without Removing**, FokusKerja's data and the hook script are deleted but
+the hook entry, if it is still there, stays in `~/.claude/settings.json`. Claude Code keeps calling the missing script,
+which does nothing harmful, but the entry stays until you remove it yourself. It is better to take
+the hook out first.
+
+By hand:
 
 1. **Remove the Claude Code hook first, if you added one.** Open the popover, open **Quotas &
    Durations** with Claude Code switched on, choose **Remove hook** and confirm. The hook entries

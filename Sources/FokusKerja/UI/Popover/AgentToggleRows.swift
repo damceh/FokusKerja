@@ -12,7 +12,8 @@ struct AgentToggleRows: View {
     let scrollToActions: () -> Void
 
     var body: some View {
-        let enabled = settings.enabled.contains(.claudeCode)
+        // A removal the user asked for shows the hook controls even with Claude Code switched off.
+        let enabled = settings.enabled.contains(.claudeCode) || status.isRemovalRequested
         let open = isExpanded && visibility.isVisible
         VStack(alignment: .leading, spacing: 4) {
             Text("Agent Bots (optional)")
@@ -43,6 +44,13 @@ struct AgentToggleRows: View {
                     .foregroundStyle(Graphite.textTertiary)
             }
 
+            if status.isRemovalRequested {
+                Text("Remove the hook, then FokusKerja asks before deleting its data.")
+                    .font(Graphite.Typography.statusMicro)
+                    .foregroundStyle(Graphite.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if enabled && open {
                 ClaudeHookControls(scrollToActions: scrollToActions)
                     .padding(.bottom, Graphite.gapSM)
@@ -51,6 +59,10 @@ struct AgentToggleRows: View {
         }
         .task(id: enabled && open) {
             await status.update(claudeEnabled: enabled, drawerOpen: open)
+        }
+        // Closing the drawer or the popover backs out of a requested removal.
+        .onChange(of: open) { _, isOpen in
+            if !isOpen { status.cancelRemoval() }
         }
     }
 }

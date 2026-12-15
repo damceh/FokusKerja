@@ -135,9 +135,11 @@ of 4 pt, none of which touches the timer, XP or the Scrolling Pool. Reduce Motio
 - Transcript text is never stored, logged or shown. The classifier returns an enum with no payload,
   and a test feeds it a sentinel string to prove it.
 - Hook payload text never survives the script. Only the event name, session id and time do.
-- No network, socket or listener.
-- `~/.claude/settings.json` is not read unless Claude Code is enabled and the drawer is open, and
-  is written only by an explicit button press after a preview.
+- Agent Bots and the hook make no network request and open no socket or listener. (The app's only
+  request is the update check the user starts; see [ADR 0003](adr/0003-opt-in-update-check.md).)
+- `~/.claude/settings.json` is not read unless Claude Code is enabled and the drawer is open (or the
+  user chose **Remove All Data & Hook…**, which opens the drawer on the removal preview), and is
+  written only by an explicit button press after a preview.
 - Tests and manual QA use injected temporary paths or a temporary `HOME`, never real Claude files.
 
 ## Deliberately not built

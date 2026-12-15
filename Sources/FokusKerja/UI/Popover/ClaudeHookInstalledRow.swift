@@ -17,7 +17,11 @@ struct ClaudeHookInstalledRow: View {
                 if reviewingRemoval {
                     Button("Confirm removal") { Task { await status.remove() } }
                     Spacer(minLength: 0)
-                    Button("Cancel") { reviewingRemoval = false }
+                    Button("Cancel") {
+                        reviewingRemoval = false
+                        // Backing out of a removal started from the menu ends that request too.
+                        status.cancelRemoval()
+                    }
                 } else {
                     Text("Needs-you hook active")
                     Spacer(minLength: 0)
