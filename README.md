@@ -43,6 +43,13 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
+- **Keyboard.** **⌃⌥F** opens or closes the popover from any app (it needs no extra permission, and
+  if another app already uses it, FokusKerja simply goes without). In the popover: **Space** starts,
+  pauses or resumes (not while you are typing in the task field), **⌘↩** is Back to Focus, **⌘P**
+  shows or hides the floating pill.
+- **Notifications when they matter.** FokusKerja asks for permission the first time you start a
+  session, not when it launches. If you say no, the popover says so once, and overtime falls back
+  to its sound.
 - **Agent Bots (optional).** Turn on omp or Claude Code in **Quotas & Durations** to see when
   it's working or waiting for you. FokusKerja checks the last entry type in session files and
   never stores or shows conversation text. A finished turn during Scrolling or Coffee gets a

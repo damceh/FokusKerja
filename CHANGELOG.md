@@ -8,6 +8,12 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Added
 
+- **Keyboard shortcuts.** **⌃⌥F** opens or closes the popover from any app; it needs no extra
+  permission, and if another app already owns it FokusKerja goes without ([ADR 0004](docs/adr/0004-carbon-global-shortcut.md)).
+  In the popover, **Space** starts, pauses or resumes (never while you type in the task field),
+  **⌘↩** is Back to Focus and **⌘P** shows or hides the pill. Tooltips show them.
+- **A hint when notifications are off.** If notifications are denied, the popover says that overtime
+  only plays a sound, with a button that opens System Settings. You can dismiss it.
 - **A fuller right-click menu** on the menu-bar item: About FokusKerja, Check for Updates…, Launch
   at Login, Remove All Data & Hook…, and Quit (⌘Q).
   - **Check for Updates…** makes one request to GitHub, only when you choose it, and offers the
@@ -27,6 +33,8 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Changed
 
+- FokusKerja no longer asks for notification permission the moment it launches. It asks the first
+  time you start a session, when it is clear what the notification is for.
 - Saved progress (XP, level, streak, today's focus time and your settings) now loads even when a
   future version adds new fields to it. Before, a single added field would have reset everything
   to zero without a word.

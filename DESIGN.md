@@ -196,6 +196,14 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 * **Glyph:** the Hero Focus Ring as an `18 × 18 pt` monochrome template image (faint `0.32` track, `2.2 pt` arc from 12 o'clock, `2.2 pt` core dot), tinted by the system for light/dark menu bars. Idle shows a 75% arc, running and paused follow session progress, overtime closes the ring. Overtime is never signalled by color; the countdown switches to `+MM:SS`.
 * **Behavior:** click toggles the popover, right-click (or control-click) opens a menu: `About FokusKerja`, `Check for Updates…`, a `Launch at Login` checkmark, `Remove All Data & Hook…`, and `Quit FokusKerja` (⌘Q), with separators between the groups. The popover is centered under the item, clamped `8 pt` from the screen edges, `2 pt` below the menu bar.
 
+## Notification Hint
+
+When notifications are denied (or allowed with alerts off), a `32 pt` recessed row sits below the mode grid: a `bell.slash` glyph, "Notifications are off. Overtime only plays a sound.", an `Open Settings` text button and a dismiss `xmark`. It appears and disappears with the drawer spring, like the Agents strip, and the window grows at once and shrinks after the animation. Dismissing is remembered; allowing notifications again clears the dismissal.
+
+## Keyboard
+
+`⌃⌥F` toggles the popover system-wide. Inside the popover: `Space` Start / Pause / Resume (ignored while the task field is being edited, and in overtime), `⌘↩` Back to Focus, `⌘P` show or hide the pill. The shortcut appears in the tooltip of the control it triggers.
+
 ## Agent Bots
 
 Optional pixel characters that show whether a coding agent is working or waiting for you. Off until the user turns an Agent on (drawer: `Agent Bots (optional)`); nothing is read before that.
