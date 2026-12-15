@@ -10,6 +10,8 @@ final class PopoverPanelController {
     /// Logical state: `true` from the moment `show()` is called until `hide()` is.
     private(set) var isPresented = false
 
+    let visibility: PopoverVisibility
+
     private let animates: Bool
     private let anchorFrame: @MainActor () -> NSRect?
     private let visibleFrame: @MainActor (NSRect) -> NSRect
@@ -25,11 +27,13 @@ final class PopoverPanelController {
 
     init(
         animates: Bool = true,
+        visibility: PopoverVisibility? = nil,
         anchorFrame: @escaping @MainActor () -> NSRect?,
         visibleFrame: @escaping @MainActor (NSRect) -> NSRect = PopoverPanelController.screenVisibleFrame,
         makeContent: @escaping ContentFactory
     ) {
         self.animates = animates
+        self.visibility = visibility ?? PopoverVisibility()
         self.anchorFrame = anchorFrame
         self.visibleFrame = visibleFrame
         self.makeContent = makeContent
@@ -79,6 +83,7 @@ final class PopoverPanelController {
     func show() {
         guard !isPresented else { return }
         isPresented = true
+        visibility.isVisible = true
         transition?.cancel()
 
         let panel = makePanelIfNeeded()
@@ -100,6 +105,7 @@ final class PopoverPanelController {
     func hide() {
         guard isPresented else { return }
         isPresented = false
+        visibility.isVisible = false
         transition?.cancel()
         removeDismissal()
 

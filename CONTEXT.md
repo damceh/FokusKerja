@@ -62,3 +62,30 @@ _Avoid_: Widget, mini window, PiP (that is the button label only)
 **Popover**:
 The 380×500 pt window opened from the menu bar item, holding the timer, modes and settings drawer.
 _Avoid_: Menu, dropdown
+
+## Agents
+
+**Agent**:
+A coding tool the user works with alongside FokusKerja (omp, Claude Code). Distinct from a person or from a session of the tool.
+_Avoid_: Assistant, AI, bot (a Bot is how an Agent is drawn)
+
+**Agent Session**:
+One live conversation or process of an Agent. An Agent can have several at once; each is observed through the transcript file it writes.
+_Avoid_: Chat, run, instance
+
+**Agent State**:
+What an Agent is doing, summarised over all its Agent Sessions: Asleep (none live), Working (any session mid-turn), Waiting for you (a turn just ended and nothing is working), Needs you (a session is blocked on the user, such as a permission prompt; Claude Code only, and only with the Agent Hook), or Stopped (the last turn errored or was aborted).
+_Avoid_: Status, mode (a mode is Focus, Coffee, Scrolling, Short Break)
+
+**Agent Bot**:
+The small pixel character that shows one Agent's State, drawn in the Popover and the Pill. Each Agent has its own original species.
+_Avoid_: Mascot, pet, avatar
+
+**Nudge**:
+The single, non-blocking signal given while a Scrolling or Coffee session is running when an Agent finishes a turn, or when Claude Code needs the user (a permission request reported by the Agent Hook). It tells the user an Agent is waiting on them. It never changes the timer, XP or the Scrolling Pool.
+_Avoid_: Alert, warning, penalty
+
+**Agent Hook**:
+An optional entry the user lets FokusKerja add to Claude Code's settings so Claude Code reports permission requests as they happen. It records only the event name, the session id and the time, and never leaves the machine.
+_Avoid_: Integration, plugin, webhook
+

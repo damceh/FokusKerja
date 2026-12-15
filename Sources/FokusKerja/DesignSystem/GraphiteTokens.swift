@@ -29,6 +29,14 @@ enum Graphite {
     static let systemPink = Color(hex: 0xFF375F)
     static let systemRed = Color(hex: 0xFF453A)
 
+    // MARK: Agent Bots (hues kept apart from the mode accents and overtime red)
+
+    static let agentOrbitBody = Color(hex: 0xBF5AF2)
+    static let agentOrbitOutline = Color(hex: 0x5E2A7E)
+    static let agentEmberBody = Color(hex: 0xE8805C)
+    static let agentEmberOutline = Color(hex: 0x7A3A24)
+    static let agentSpark = Color(hex: 0xFFD60A)
+
     // MARK: Strokes & washes
 
     static let hairline = Color.white.opacity(0.08)

@@ -33,7 +33,7 @@ struct QuotaRow: View {
                 }
             }
         }
-        .frame(height: 28)
+        .frame(height: 24)
         .help(isEditable ? "" : "Reset the running session to edit this")
         .accessibilityElement(children: .contain)
     }

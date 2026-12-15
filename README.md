@@ -7,7 +7,7 @@
 
   <p>
     <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-lightgrey?logo=apple&logoColor=white">
-    <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
+    <img alt="Swift 6.2+" src="https://img.shields.io/badge/Swift-6.2%2B-F05138?logo=swift&logoColor=white">
     <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   </p>
@@ -43,6 +43,21 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
+- **Agent Bots (optional).** Turn on omp or Claude Code in **Quotas & Durations** to see when
+  it's working or waiting for you. FokusKerja checks the last entry type in session files and
+  never stores or shows conversation text. A finished turn during Scrolling or Coffee gets a
+  hop, a sound and a notification, without changing your timer or XP.
+  - **Needs you** is available for Claude Code only. When you enable Claude Code, choose
+    **Not now** to keep passive status, or **Show changes** to review seven asynchronous hooks.
+    Only **Add hook** and **Remove hook** back up and edit `~/.claude/settings.json`, and **Add hook**
+    installs `claude-hook.sh` in `~/Library/Application Support/FokusKerja/`. The script records just the last event name,
+    session ID and time per session in `agent-events/claude/` there.
+  - A permission request or form changes the bot's pose and gets its own nudge during Scrolling
+    or Coffee. It clears when Claude resumes or after ten minutes. To disconnect, open the drawer
+    with Claude Code enabled, choose **Remove hook** and confirm. This backs up the file again
+    and removes only FokusKerja's entries. The three newest backups stay next to `settings.json`;
+    the script stays in the app's folder, so remove the hook before deleting the app. Turning off
+    the bot alone doesn't remove the hook.
 - **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
   access, no telemetry. Everything is stored locally.
 
@@ -118,7 +133,7 @@ The full vocabulary is in [`CONTEXT.md`](CONTEXT.md).
 
 ## Built with
 
-Swift 5.9, SwiftUI and AppKit, built with Swift Package Manager. There are **no third-party
+Swift 6.2 or later, SwiftUI and AppKit, built with Swift Package Manager. There are **no third-party
 dependencies** and no Xcode project.
 
 ```mermaid
@@ -164,7 +179,8 @@ down in [`DESIGN.md`](DESIGN.md).
 
 ## Build from source
 
-You need macOS 14+ and the Swift 5.9+ toolchain (Xcode or the Command Line Tools).
+Running the app needs macOS 14+. Building it needs the Swift 6.2+ toolchain, which means Xcode 26
+or later (or the matching Command Line Tools).
 
 ```bash
 git clone https://github.com/damceh/FokusKerja.git
@@ -196,6 +212,9 @@ Tests/FokusKerjaTests/
 ```
 
 Engine tests drive an injected clock; UI is checked by running the app against `DESIGN.md`.
+
+How Agent Bots and the Claude Code hook work is in [`docs/agent-bots.md`](docs/agent-bots.md),
+decisions are in [`docs/adr/`](docs/adr/), and release history is in [`CHANGELOG.md`](CHANGELOG.md).
 Contributor and agent conventions live in [`AGENTS.md`](AGENTS.md), and the vendored agent skills
 under `.agents/` are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 

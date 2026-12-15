@@ -8,6 +8,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let feedback: FeedbackService
     let engine: TimerEngine
     let pillController: FloatingPanelController
+    /// Watches omp and Claude Code. Observes nothing until an Agent is enabled.
+    let agentObserver: AgentObserver
+    let agentSettings: AgentSettings
+    let agentNudges = AgentNudgeModel()
+    let claudeHookStatus = ClaudeHookStatus()
+    private var agentNudger: AgentNudger?
+    let popoverVisibility = PopoverVisibility()
 
     private var statusItemController: StatusItemController?
     private var popoverController: PopoverPanelController?
@@ -17,7 +24,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let engine = TimerEngine(feedback: feedback)
         self.feedback = feedback
         self.engine = engine
-        self.pillController = FloatingPanelController(engine: engine)
+        let observer = AgentObserver(source: FileSystemSessionSource(), hooks: FileSystemHookEventSource())
+        let settings = AgentSettings(observer: observer)
+        self.agentObserver = observer
+        self.agentSettings = settings
+        self.pillController = FloatingPanelController(
+            engine: engine,
+            agentObserver: observer,
+            agentSettings: settings,
+            agentNudges: agentNudges
+        )
         super.init()
     }
 
@@ -26,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.popoverController?.handleStatusItemPress(timestamp: timestamp)
         }
         let popover = PopoverPanelController(
+            visibility: popoverVisibility,
             anchorFrame: { statusItem.anchorFrame },
             makeContent: { [weak self] reportWindowHeight in
                 self?.makePopoverContent(reportWindowHeight: reportWindowHeight) ?? NSView()
@@ -33,10 +50,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         pillController.onExpand = { [weak popover] in popover?.show() }
 
+        let nudger = AgentNudger(engine: engine, feedback: feedback, model: agentNudges)
+        agentObserver.onTransition = { kind, old, new in nudger.handle(kind: kind, old: old, new: new) }
+
         statusItemController = statusItem
         popoverController = popover
+        agentNudger = nudger
         statusItem.start()
         feedback.prepare()
+        Task { await claudeHookStatus.refreshScriptAtLaunch() }
     }
 
     // MARK: Popover and pill
@@ -48,6 +70,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onWindowHeightChange: reportWindowHeight
         )
         .environment(engine)
+        .environment(agentObserver)
+        .environment(agentSettings)
+        .environment(claudeHookStatus)
+        .environment(agentNudges)
+        .environment(popoverVisibility)
         let hosting = NSHostingView(rootView: root)
         // The panel is sized explicitly; the hosting view must not impose its own limits.
         hosting.sizingOptions = []

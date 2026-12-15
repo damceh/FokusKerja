@@ -4,7 +4,7 @@ import SwiftUI
 struct QuotaRows: View {
     @Environment(TimerEngine.self) private var engine
 
-    private static let rowSpacing: CGFloat = 6
+    private static let rowSpacing: CGFloat = 4
 
     var body: some View {
         let s = engine.session

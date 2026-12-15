@@ -36,6 +36,7 @@ class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
         switch event {
         case .focusCompleted, .breakCompleted: "Glass"
         case .overtimeStarted: "Pop"
+        case .agentFinished, .agentNeedsYou: "Tink"
         }
     }
 
@@ -48,6 +49,12 @@ class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
         case .breakCompleted(let mode):
             content.title = "\(mode.title) complete"
             content.body = "Ready to get back to Focus?"
+        case .agentFinished(let kind):
+            content.title = "\(kind.title) finished"
+            content.body = "Your agent is waiting. Back to Focus?"
+        case .agentNeedsYou(let kind):
+            content.title = "\(kind.title) needs you"
+            content.body = "Waiting for your permission."
         case .overtimeStarted(let mode):
             content.title = mode == .scrolling ? "Scrolling allowance used up" : "\(mode.title) is over"
             content.body = "Overtime is draining \(GamificationEngine.overtimeDrainPerMinute) XP per minute. Back to Focus?"
