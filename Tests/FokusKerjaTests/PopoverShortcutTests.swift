@@ -161,8 +161,8 @@ struct PopoverShortcutKeyEventTests {
         var runs = 0
 
         let first = PopoverShortcut.handle(try keyEvent(" ", keyCode: 49, isRepeat: false), isEditingText: false) { _ in runs += 1; return true }
-        let repeats = (0..<5).map { _ in
-            PopoverShortcut.handle(try! keyEvent(" ", keyCode: 49, isRepeat: true), isEditingText: false) { _ in runs += 1; return true }
+        let repeats = try (0..<5).map { _ in
+            PopoverShortcut.handle(try keyEvent(" ", keyCode: 49, isRepeat: true), isEditingText: false) { _ in runs += 1; return true }
         }
 
         #expect(first)
