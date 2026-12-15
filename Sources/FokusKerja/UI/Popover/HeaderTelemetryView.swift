@@ -16,8 +16,9 @@ struct HeaderTelemetryView: View {
             HStack(spacing: 2) {
                 HeaderIconButton(
                     symbol: "pip.enter",
-                    label: isPillVisible ? "Hide floating pill (⌘P)" : "Show floating pill (⌘P)",
+                    label: isPillVisible ? "Hide floating pill" : "Show floating pill",
                     tint: isPillVisible ? Graphite.systemBlue : Graphite.textTertiary,
+                    help: isPillVisible ? "Hide floating pill (⌘P)" : "Show floating pill (⌘P)",
                     action: onTogglePill
                 )
                 HeaderIconButton(

@@ -9,41 +9,52 @@ struct PopoverShortcutMappingTests {
     private let p: UInt16 = 35
 
     @Test func spaceAloneStartsOrPauses() {
-        #expect(PopoverShortcut(keyCode: space, modifiers: [], isEditingText: false) == .startPause)
+        #expect(PopoverShortcut(keyCode: space, characters: " ", modifiers: [], isEditingText: false) == .startPause)
     }
 
     @Test func spaceIsLeftToTheTextFieldWhileTheUserIsTyping() {
-        #expect(PopoverShortcut(keyCode: space, modifiers: [], isEditingText: true) == nil)
+        #expect(PopoverShortcut(keyCode: space, characters: " ", modifiers: [], isEditingText: true) == nil)
     }
 
     @Test(arguments: [NSEvent.ModifierFlags.command, .option, .control, .shift])
     func spaceWithAnyModifierIsNotOurs(modifier: NSEvent.ModifierFlags) {
-        #expect(PopoverShortcut(keyCode: space, modifiers: modifier, isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: space, characters: " ", modifiers: modifier, isEditingText: false) == nil)
     }
 
     @Test func capsLockDoesNotStopSpace() {
-        #expect(PopoverShortcut(keyCode: space, modifiers: .capsLock, isEditingText: false) == .startPause)
+        #expect(PopoverShortcut(keyCode: space, characters: " ", modifiers: .capsLock, isEditingText: false) == .startPause)
     }
 
     @Test(arguments: [UInt16(36), UInt16(76)])
     func commandReturnIsBackToFocusOnBothReturnKeys(keyCode: UInt16) {
-        #expect(PopoverShortcut(keyCode: keyCode, modifiers: .command, isEditingText: false) == .backToFocus)
-        #expect(PopoverShortcut(keyCode: keyCode, modifiers: .command, isEditingText: true) == .backToFocus)
+        #expect(PopoverShortcut(keyCode: keyCode, characters: "\r", modifiers: .command, isEditingText: false) == .backToFocus)
+        #expect(PopoverShortcut(keyCode: keyCode, characters: "\r", modifiers: .command, isEditingText: true) == .backToFocus)
     }
 
     @Test func plainReturnIsNotOurs() {
-        #expect(PopoverShortcut(keyCode: returnKey, modifiers: [], isEditingText: false) == nil)
-        #expect(PopoverShortcut(keyCode: returnKey, modifiers: [], isEditingText: true) == nil)
+        #expect(PopoverShortcut(keyCode: returnKey, characters: "\r", modifiers: [], isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: returnKey, characters: "\r", modifiers: [], isEditingText: true) == nil)
     }
 
     @Test func commandPTogglesThePillEvenWhileTyping() {
-        #expect(PopoverShortcut(keyCode: p, modifiers: .command, isEditingText: false) == .togglePill)
-        #expect(PopoverShortcut(keyCode: p, modifiers: .command, isEditingText: true) == .togglePill)
+        #expect(PopoverShortcut(keyCode: p, characters: "p", modifiers: .command, isEditingText: false) == .togglePill)
+        #expect(PopoverShortcut(keyCode: p, characters: "p", modifiers: .command, isEditingText: true) == .togglePill)
     }
 
     @Test(arguments: [NSEvent.ModifierFlags([.command, .shift]), [.command, .option], [.command, .control], []])
     func commandPNeedsExactlyCommand(modifiers: NSEvent.ModifierFlags) {
-        #expect(PopoverShortcut(keyCode: p, modifiers: modifiers, isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: p, characters: "p", modifiers: modifiers, isEditingText: false) == nil)
+    }
+
+    @Test func commandPFollowsTheTypedLetterNotTheKeyPosition() {
+        // On a Dvorak layout the key at the ANSI "P" position types "l", and "p" sits elsewhere.
+        #expect(PopoverShortcut(keyCode: 35, characters: "l", modifiers: .command, isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: 12, characters: "p", modifiers: .command, isEditingText: false) == .togglePill)
+        #expect(PopoverShortcut(keyCode: 35, characters: "P", modifiers: .command, isEditingText: false) == .togglePill)
+    }
+
+    @Test func onALayoutWithoutLatinLettersTheKeyPositionStillWorks() {
+        #expect(PopoverShortcut(keyCode: 35, characters: "з", modifiers: .command, isEditingText: false) == .togglePill)
     }
 
     @Test func aMouseEventIsIgnoredWithoutReadingItsKeyCode() throws {
@@ -57,8 +68,8 @@ struct PopoverShortcutMappingTests {
     }
 
     @Test func otherKeysAreNotOurs() {
-        #expect(PopoverShortcut(keyCode: 0, modifiers: [], isEditingText: false) == nil)
-        #expect(PopoverShortcut(keyCode: 0, modifiers: .command, isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: 0, characters: "a", modifiers: [], isEditingText: false) == nil)
+        #expect(PopoverShortcut(keyCode: 0, characters: "a", modifiers: .command, isEditingText: false) == nil)
     }
 }
 
@@ -134,5 +145,50 @@ struct PopoverShortcutActionTests {
         #expect(perform(.togglePill, s))
 
         #expect(s.pillToggles.value == 1)
+    }
+}
+
+@MainActor
+struct PopoverShortcutKeyEventTests {
+    private func keyEvent(_ characters: String, keyCode: UInt16, modifiers: NSEvent.ModifierFlags = [], isRepeat: Bool) throws -> NSEvent {
+        try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: 0, context: nil,
+            characters: characters, charactersIgnoringModifiers: characters, isARepeat: isRepeat, keyCode: keyCode
+        ))
+    }
+
+    @Test func aHeldKeyActsOnlyOnceAndItsRepeatsAreSwallowedSilently() throws {
+        var runs = 0
+
+        let first = PopoverShortcut.handle(try keyEvent(" ", keyCode: 49, isRepeat: false), isEditingText: false) { _ in runs += 1; return true }
+        let repeats = (0..<5).map { _ in
+            PopoverShortcut.handle(try! keyEvent(" ", keyCode: 49, isRepeat: true), isEditingText: false) { _ in runs += 1; return true }
+        }
+
+        #expect(first)
+        #expect(repeats == [true, true, true, true, true])   // consumed, so no beep
+        #expect(runs == 1)
+    }
+
+    @Test func aRepeatedCommandPDoesNotFlickerThePill() throws {
+        var runs = 0
+        for isRepeat in [false, true, true] {
+            _ = PopoverShortcut.handle(try keyEvent("p", keyCode: 35, modifiers: .command, isRepeat: isRepeat), isEditingText: false) { _ in runs += 1; return true }
+        }
+        #expect(runs == 1)
+    }
+
+    @Test func aKeyThatIsNotAShortcutIsNeitherHandledNorSwallowed() throws {
+        var runs = 0
+        let handled = PopoverShortcut.handle(try keyEvent("a", keyCode: 0, isRepeat: false), isEditingText: false) { _ in runs += 1; return true }
+        #expect(handled == false)
+        #expect(runs == 0)
+    }
+
+    @Test func spaceWhileTypingIsLeftToTheTextFieldEvenWhenHeld() throws {
+        var runs = 0
+        let handled = PopoverShortcut.handle(try keyEvent(" ", keyCode: 49, isRepeat: true), isEditingText: true) { _ in runs += 1; return true }
+        #expect(handled == false)
+        #expect(runs == 0)
     }
 }

@@ -15,7 +15,7 @@ A menu-bar timer is most useful when it can be opened without reaching for the m
 
 ## Consequences
 
-- If another app already owns ⌃⌥F, registration fails. The app logs it and carries on without the shortcut; the menu and the status item still work.
+- Carbon does not detect a conflict with another app. If another app registers ⌃⌥F too, both registrations can succeed and both apps may react to the key press (a second process registered the same combination without an error when this was tried). Registration fails only when the system itself refuses, for example for a reserved combination; the app then logs it and carries on without the shortcut, and the menu and the status item still work. ⌃⌥F was picked because few apps use it.
 - The shortcut cannot be changed in the app. A recorder can be added later without changing this decision.
 - Carbon is a legacy framework. If Apple removes `RegisterEventHotKey`, this is the only place to change (`GlobalHotKey`, behind the `HotKeyBackend` protocol).
 - The shortcuts inside the popover (Space, ⌘↩, ⌘P) are not global. They are handled by the popover's own key monitor, and Space is ignored while the user types in the task field.

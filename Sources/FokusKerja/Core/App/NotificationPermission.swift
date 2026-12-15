@@ -28,8 +28,8 @@ struct SystemNotificationAuthorizer: NotificationAuthorizing {
         case .notDetermined: return .undetermined
         case .denied: return .denied
         case .authorized, .provisional, .ephemeral:
-            // Allowed, but with alerts switched off the user would still never see a banner.
-            return settings.alertSetting == .disabled ? .denied : .allowed
+            // Allowed, but unless alerts are explicitly enabled the user would never see a banner.
+            return settings.alertSetting == .enabled ? .allowed : .denied
         @unknown default: return .undetermined
         }
     }

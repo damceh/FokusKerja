@@ -8,12 +8,15 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Added
 
-- **Keyboard shortcuts.** **⌃⌥F** opens or closes the popover from any app; it needs no extra
-  permission, and if another app already owns it FokusKerja goes without ([ADR 0004](docs/adr/0004-carbon-global-shortcut.md)).
-  In the popover, **Space** starts, pauses or resumes (never while you type in the task field),
-  **⌘↩** is Back to Focus and **⌘P** shows or hides the pill. Tooltips show them.
-- **A hint when notifications are off.** If notifications are denied, the popover says that overtime
-  only plays a sound, with a button that opens System Settings. You can dismiss it.
+- **Keyboard shortcuts.** **⌃⌥F** opens or closes the popover from any app. It needs no extra
+  permission; macOS does not stop another app from claiming the same combination, in which case
+  both react ([ADR 0004](docs/adr/0004-carbon-global-shortcut.md)). In the popover, **Space** starts,
+  pauses or resumes (never while you type in the task field, and it does nothing in overtime),
+  **⌘↩** is Back to Focus (overtime only) and **⌘P** shows or hides the pill. Holding a key does
+  not repeat the action. Tooltips show the shortcuts.
+- **A hint when notifications are off.** If notifications are denied, or allowed without alerts,
+  the popover says that overtime only plays a sound, with a button that opens System Settings. It
+  stays until you dismiss it or turn notifications back on.
 - **A fuller right-click menu** on the menu-bar item: About FokusKerja, Check for Updates…, Launch
   at Login, Remove All Data & Hook…, and Quit (⌘Q).
   - **Check for Updates…** makes one request to GitHub, only when you choose it, and offers the

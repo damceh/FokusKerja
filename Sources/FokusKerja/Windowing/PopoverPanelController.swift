@@ -205,9 +205,7 @@ final class PopoverPanelController {
     /// the popover's own window count, and Space is left alone while the user is typing.
     private func handleShortcut(_ event: NSEvent) -> Bool {
         guard let shortcutHandler, let panel, event.window === panel else { return false }
-        let isEditingText = panel.firstResponder is NSTextView
-        guard let shortcut = PopoverShortcut(event: event, isEditingText: isEditingText) else { return false }
-        return shortcutHandler(shortcut)
+        return PopoverShortcut.handle(event, isEditingText: panel.firstResponder is NSTextView, run: shortcutHandler)
     }
 
     /// Returns `true` when the event was an Esc that closed the popover and must not travel on.

@@ -198,11 +198,11 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 
 ## Notification Hint
 
-When notifications are denied (or allowed with alerts off), a `32 pt` recessed row sits below the mode grid: a `bell.slash` glyph, "Notifications are off. Overtime only plays a sound.", an `Open Settings` text button and a dismiss `xmark`. It appears and disappears with the drawer spring, like the Agents strip, and the window grows at once and shrinks after the animation. Dismissing is remembered; allowing notifications again clears the dismissal.
+When notifications are denied, or allowed without alerts enabled, a `32 pt` recessed row sits below the mode grid: a `bell.slash` glyph, "Notifications are off. Overtime only plays a sound.", an `Open Settings` text button and a dismiss `xmark`. It appears and disappears with the drawer spring, like the Agents strip, and the window grows at once and shrinks after the animation. Dismissing is remembered; allowing notifications again clears the dismissal.
 
 ## Keyboard
 
-`⌃⌥F` toggles the popover system-wide. Inside the popover: `Space` Start / Pause / Resume (ignored while the task field is being edited, and in overtime), `⌘↩` Back to Focus, `⌘P` show or hide the pill. The shortcut appears in the tooltip of the control it triggers.
+`⌃⌥F` toggles the popover system-wide. Inside the popover: `Space` Start / Pause / Resume (ignored while the task field is being edited, and in overtime), `⌘↩` Back to Focus, `⌘P` show or hide the pill. A held key does not repeat the action. The shortcut appears in the tooltip of the popover control it triggers (kept out of the VoiceOver label).
 
 ## Agent Bots
 
