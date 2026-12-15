@@ -59,17 +59,27 @@ struct ClaudeHookInstaller: Sendable {
         _ = try apply(installing: false, confirming: preview)
     }
 
-    func updateScriptIfNeeded() throws {
-        try installScript(updatingOnly: true)
-    }
-
-    private func installScript(updatingOnly: Bool) throws {
-        let script = try Snapshot.read(supportDirectory.appending(path: "claude-hook.sh"))
-        if updatingOnly {
-            guard let script, let text = String(data: script.data, encoding: .utf8),
+    /// Restores the script a hook entry points to when it is missing, an older managed version,
+    /// or the current one without execute permission. A script with local edits or a newer
+    /// version is left alone. It never reads Claude's settings.
+    func repairScript() throws {
+        guard let script = try Snapshot.read(scriptURL) else {
+            return try ClaudeHookScript.install(into: supportDirectory)
+        }
+        if script.data == Data(ClaudeHookScript.contents.utf8) {
+            guard script.version.permissions != 0o755 else { return }
+        } else {
+            guard let text = String(data: script.data, encoding: .utf8),
                   let installed = Self.scriptVersion(text), let bundled = Self.scriptVersion(ClaudeHookScript.contents),
                   installed < bundled else { return }
         }
+        try ClaudeHookScript.install(into: supportDirectory)
+    }
+
+    private var scriptURL: URL { supportDirectory.appending(path: "claude-hook.sh") }
+
+    private func installScript() throws {
+        _ = try Snapshot.read(scriptURL) // refuses a symbolic link before anything is written
         try ClaudeHookScript.install(into: supportDirectory)
     }
 
@@ -149,7 +159,7 @@ struct ClaudeHookInstaller: Sendable {
         cleanup = original.version
         do {
             guard (try? Snapshot.read(temporaryURL)) == original else { throw InstallError.changedWhileEditing }
-            if installing { try installScript(updatingOnly: false) }
+            if installing { try installScript() }
             guard let current = try Snapshot.read(settingsURL), current == staged else { throw InstallError.changedWhileEditing }
             guard ClaudeSettingsEditor.isInstalled(in: try current.text()) == installing else { throw InstallError.validationFailed }
         } catch {

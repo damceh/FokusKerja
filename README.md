@@ -49,14 +49,15 @@ how much time goes to scrolling.
   hop, a sound and a notification, without changing your timer or XP.
   - **Needs you** is available for Claude Code only. When you enable Claude Code, choose
     **Not now** to keep passive status, or **Show changes** to review seven asynchronous hooks.
-    Only **Add hook** backs up and edits `~/.claude/settings.json` and installs `claude-hook.sh`
-    in `~/Library/Application Support/FokusKerja/`. The script records just the last event name,
+    Only **Add hook** and **Remove hook** back up and edit `~/.claude/settings.json`, and **Add hook**
+    installs `claude-hook.sh` in `~/Library/Application Support/FokusKerja/`. The script records just the last event name,
     session ID and time per session in `agent-events/claude/` there.
   - A permission request or form changes the bot's pose and gets its own nudge during Scrolling
     or Coffee. It clears when Claude resumes or after ten minutes. To disconnect, open the drawer
     with Claude Code enabled, choose **Remove hook** and confirm. This backs up the file again
     and removes only FokusKerja's entries. The three newest backups stay next to `settings.json`;
-    the script stays in the app's folder. Turning off the bot alone doesn't remove the hook.
+    the script stays in the app's folder, so remove the hook before deleting the app. Turning off
+    the bot alone doesn't remove the hook.
 - **Native and quiet.** Menu-bar icon with a live countdown, Reduce Motion support, no network
   access, no telemetry. Everything is stored locally.
 

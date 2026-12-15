@@ -245,6 +245,35 @@ final class ClaudeHookStatusTests {
         #expect(try String(contentsOf: settings, encoding: .utf8) == original)
     }
 
+    @Test func aMissingScriptIsRestoredWhenTheHookShowsAsInstalled() async throws {
+        let status = makeStatus()
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        await status.install()
+        try files.removeItem(at: script)
+
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        guard case .installed = status.phase else {
+            Issue.record("An installed hook should still be offered for removal, got \(status.phase)")
+            return
+        }
+        #expect(try String(contentsOf: script, encoding: .utf8) == ClaudeHookScript.contents)
+        #expect(try files.attributesOfItem(atPath: script.path)[.posixPermissions] as? Int == 0o755)
+    }
+
+    @Test func aMissingScriptIsRestoredAtLaunchOnlyForAKnownInstallation() async throws {
+        let status = makeStatus()
+        await status.update(claudeEnabled: true, drawerOpen: true)
+        await status.install()
+        try files.removeItem(at: script)
+        await makeStatus().refreshScriptAtLaunch()
+        #expect(try String(contentsOf: script, encoding: .utf8) == ClaudeHookScript.contents)
+
+        await status.remove()
+        try files.removeItem(at: script)
+        await makeStatus().refreshScriptAtLaunch()
+        #expect(files.fileExists(atPath: script.path) == false)
+    }
+
     @Test func launchMaintainsOnlyAKnownInstallationAndNeverPreviewsSettings() async throws {
         try files.createDirectory(at: support, withIntermediateDirectories: true)
         let old = "#!/bin/sh\n# FokusKerja agent hook v0.\nexit 0\n"

@@ -69,7 +69,9 @@ The app adds seven `async` command hooks. The script `claude-hook.sh` is install
 
 The script keeps only the event name, the session id and the Unix time, written atomically to
 `agent-events/claude/<session id>.json` as `{"e":"…","s":"…","t":…}`. Anything else in the payload is
-never read. The newest event wins because each session has one file.
+never read. The newest event wins because each session has one file. Hooks run async and can finish
+out of order, so the script records the time it started and skips the write when the file already
+holds a strictly newer event. Events within the same second resolve in completion order.
 
 `FileSystemHookEventSource` accepts only a regular file of at most 1024 bytes whose name is a valid
 session id (`[A-Za-z0-9_-]`, 1 to 128 characters) equal to the id inside, parsed strictly (exactly
@@ -99,13 +101,16 @@ key order, whitespace, numbers and strings outside our entries are never re-enco
 
 1. `preview()` records the file's identity and SHA-256; confirming with a stale preview fails.
 2. It creates the backup exclusively (`O_EXCL`, mode 0600, then the original permissions) and a
-   staged copy, and opens every path with `O_NOFOLLOW_ANY`.
+   staged copy, and opens the settings, backup and staged paths with `O_NOFOLLOW_ANY`. The script
+   path is checked for symbolic links the same way before it is written, but the write itself uses
+   `FileManager`.
 3. It swaps the staged file in with `renameatx_np(RENAME_SWAP)`, installs the script, and verifies
    the result.
 4. On failure it swaps back only while the file still equals what it wrote, so another tool's
    save is never overwritten. Backups beyond the three newest are discarded after a success.
-5. At launch, `updateScriptIfNeeded()` refreshes an older managed script (header `v1`) without
-   reading Claude's settings.
+5. `repairScript()` restores `claude-hook.sh` when it is missing, an older managed version (header
+   `v2` is current) or not executable, and leaves a locally edited or newer script alone. It never
+   reads Claude's settings and runs at launch for a known installation.
 
 ## Consent card
 
@@ -114,7 +119,9 @@ the popover is visible. Phases: `unavailable`, `notInstalled`, `offered`, `insta
 `failed`. **Add hook** is enabled only after **Show changes**, and removal shows its edits before
 **Confirm removal**. "Not now" and "installed" are remembered in `UserDefaults` under
 `com.fokuskerja.macos.agents.claudeHook.{declined,installed}.v1`. If `~/.claude/settings.json`
-does not exist, nothing is offered and the file is never created.
+does not exist, nothing is offered and the file is never created. When the drawer finds the hook
+already installed, the app also restores its own `claude-hook.sh` if it is missing, so the card
+never says "active" while Claude Code runs nothing.
 
 ## Nudge
 
@@ -170,8 +177,10 @@ trigger a permission prompt in `claude --permission-mode default`, then **Remove
 
 - Passive observation cannot tell a killed CLI from a long silent turn, so Working can linger up
   to ten minutes. After a finished turn the bot reads Waiting for you until the window passes.
-- A format change in an agent's transcript degrades its bot to Asleep.
+- A format change in an agent's transcript degrades its bot, usually to Asleep. If the last message
+  of a live file can no longer be found within 1 MB, the bot reads Working.
 - A Claude Code release that renames hook events or payload fields makes the script record
   nothing, and the bot falls back to the passive states.
-- The script and its folder stay after the app is deleted unless **Remove hook** was used. It is
-  inert without the app.
+- **Remove hook** never deletes `claude-hook.sh`. If the app is deleted while the entry is still in
+  Claude's settings, Claude Code keeps calling the script, which only writes a few bytes into the
+  app's folder. Remove the hook first.

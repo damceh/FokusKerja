@@ -20,4 +20,4 @@ Passive observation (ADR 0001) cannot tell "finished" from "blocked on a permiss
 - Orca and Claude Code may write the same file; the installer aborts if it changed between reading and writing.
 - `PostToolUse` is one of the closing events, so the script runs once per tool call (async, a few milliseconds each).
 - A new Claude Code release can rename events or change the payload; the script then records nothing and the bot falls back to the passive states.
-- The script stays after the app is deleted unless the user presses "Remove hook"; it is inert without the app.
+- "Remove hook" edits only `settings.json` and never deletes `claude-hook.sh`. If the app is deleted while the entry is still in `settings.json`, Claude Code keeps running the script after each tool call; it only writes a few bytes into the app's own folder. Remove the hook before deleting the app.

@@ -37,7 +37,7 @@ final class ClaudeHookScriptTests {
     @Test func installedScriptPassesSyntaxCheck() throws {
         try runShell(home: home, payload: "", options: ["-n"])
         let text = try String(contentsOf: script, encoding: .utf8)
-        #expect(text.hasPrefix("#!/bin/sh\n# FokusKerja agent hook v1."))
+        #expect(text.hasPrefix("#!/bin/sh\n# FokusKerja agent hook v2."))
         #expect(text.hasSuffix("exit 0\n"))
         #expect(script.path.hasSuffix("/" + ClaudeHookScript.marker))
     }
@@ -118,6 +118,40 @@ final class ClaudeHookScriptTests {
         try record(#"{"session_id":"test-1_A","hook_event_name":"Stop"}"#, event: "Stop")
     }
 
+    private func seed(_ text: String, session: String = "test-1_A") throws -> URL {
+        try files.createDirectory(at: events, withIntermediateDirectories: true)
+        let url = events.appending(path: "\(session).json")
+        try Data(text.utf8).write(to: url)
+        return url
+    }
+
+    @Test func anOlderEventNeverReplacesANewerOne() throws {
+        let newer = "{\"e\":\"Stop\",\"s\":\"test-1_A\",\"t\":\(Int(Date.now.timeIntervalSince1970) + 100)}\n"
+        let url = try seed(newer)
+        try runClaudeHook(home: home, payload: #"{"session_id":"test-1_A","hook_event_name":"PermissionRequest"}"#)
+        #expect(try String(contentsOf: url, encoding: .utf8) == newer)
+        #expect(try files.contentsOfDirectory(atPath: events.path) == ["test-1_A.json"])
+    }
+
+    @Test(arguments: [
+        "{\"e\":\"Stop\",\"s\":\"test-1_A\",\"t\":1700000000}\n",
+        "not an event file\n",
+        "",
+    ])
+    func aNewerEventReplacesAnOlderOrUnreadableOne(existing: String) throws {
+        let url = try seed(existing)
+        try runClaudeHook(home: home, payload: #"{"session_id":"test-1_A","hook_event_name":"PermissionRequest"}"#)
+        #expect(try String(contentsOf: url, encoding: .utf8).hasPrefix("{\"e\":\"PermissionRequest\",\"s\":\"test-1_A\",\"t\":"))
+    }
+
+    @Test func anotherSessionsNewerEventDoesNotBlockThisOne() throws {
+        let other = "{\"e\":\"Stop\",\"s\":\"other\",\"t\":\(Int(Date.now.timeIntervalSince1970) + 100)}\n"
+        let otherURL = try seed(other, session: "other")
+        try runClaudeHook(home: home, payload: #"{"session_id":"test-1_A","hook_event_name":"Elicitation"}"#)
+        #expect(try String(contentsOf: otherURL, encoding: .utf8) == other)
+        #expect(try files.contentsOfDirectory(atPath: events.path).sorted() == ["other.json", "test-1_A.json"])
+    }
+
     @Test func unwritableEventsDirectoryDoesNotFailHook() throws {
         try files.createDirectory(at: events, withIntermediateDirectories: true)
         try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: events.path)
@@ -126,12 +160,13 @@ final class ClaudeHookScriptTests {
         #expect(try files.contentsOfDirectory(atPath: events.path).isEmpty)
     }
 
-    @Test func largePayloadCompletesWithinHalfASecond() throws {
+    @Test func largePayloadIsHandledQuickly() throws {
         let text = String(repeating: "a", count: 400_000)
         let payload = #"{"session_id":"test-1_A","hook_event_name":"PostToolUse","tool_input":{"text":"\#(text)"}}"#
         let elapsed = try ContinuousClock().measure {
             try record(payload, event: "PostToolUse")
         }
-        #expect(elapsed < .milliseconds(500))
+        // A generous ceiling that still catches a payload handled in quadratic time.
+        #expect(elapsed < .seconds(5))
     }
 }

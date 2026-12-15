@@ -265,10 +265,25 @@ private final class StubSessionSource: SessionFileSource, @unchecked Sendable {
         }
     }
 
+    private var gate: (entered: DispatchSemaphore, release: DispatchSemaphore)?
+
     func askedKinds() -> Set<AgentKind> { lock.withLock { asked } }
 
+    /// Makes the next `recentSessionFiles` call block until `release` is signalled.
+    func blockNextRead() -> (entered: DispatchSemaphore, release: DispatchSemaphore) {
+        let pair = (entered: DispatchSemaphore(value: 0), release: DispatchSemaphore(value: 0))
+        lock.withLock { gate = pair }
+        return pair
+    }
+
     func recentSessionFiles(for kind: AgentKind, modifiedAfter: Date) -> [(url: URL, modified: Date)] {
-        lock.withLock {
+        let pending = lock.withLock {
+            defer { gate = nil }
+            return gate
+        }
+        pending?.entered.signal()
+        pending?.release.wait()
+        return lock.withLock {
             asked.insert(kind)
             return (entries[kind] ?? [:]).compactMap { name, entry in
                 entry.modified > modifiedAfter ? (URL(fileURLWithPath: "/stub/\(kind.rawValue)/\(name)"), entry.modified) : nil
@@ -343,6 +358,42 @@ struct AgentObserverTests {
         observer.setEnabled(.omp, true)
         await observer.refresh()
         #expect(observer.states[.omp] == .working(sessions: 1))
+    }
+
+    @Test func disablingOneAgentDuringAScanStillRefreshesTheOthers() async {
+        source.set(.omp, modified: clock.now, lines: working)
+        source.set(.claudeCode, modified: clock.now, lines: [Fixture.claude(type: "user")])
+        let observer = AgentObserver(source: source, hooks: hooks, clock: { clock.now }, monitorsContinuously: true)
+        observer.setEnabled(.omp, true)
+        observer.setEnabled(.claudeCode, true)
+        await eventually { observer.states[.omp] == .working(sessions: 1) && observer.states[.claudeCode] == .working(sessions: 1) }
+
+        // The scan in flight is discarded when an Agent is switched off, so another must follow.
+        source.set(.omp, modified: clock.now, lines: finished)
+        let scan = source.blockNextRead()
+        observer.requestRefresh()
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                scan.entered.wait()
+                continuation.resume()
+            }
+        }
+        observer.setEnabled(.claudeCode, false)
+        scan.release.signal()
+        await eventually { observer.states[.omp] == .waiting }
+        #expect(observer.states[.claudeCode] == .asleep)
+    }
+
+    /// Polls until `condition` holds; records an issue after five seconds.
+    private func eventually(_ condition: () -> Bool) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            guard ContinuousClock.now < deadline else {
+                Issue.record("Timed out waiting for the observer to publish")
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
     }
 
     @Test func aDisabledAgentIsNeverReadAndStaysAsleep() async {

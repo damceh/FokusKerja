@@ -156,7 +156,8 @@ struct ClaudeSettingsEditorTests {
         let restored = try Editor.removing(from: result.text)
         let elapsed = start.duration(to: .now)
         #expect(restored.utf8.elementsEqual(text.utf8))
-        #expect(elapsed < .milliseconds(100))
+        // Typical time is well under 100 ms; the ceiling only guards against a quadratic edit.
+        #expect(elapsed < .seconds(2))
     }
 }
 

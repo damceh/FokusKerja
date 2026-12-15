@@ -50,6 +50,12 @@ All notable changes to FokusKerja are recorded here. The format follows
   session holding only `/clear`, and an omp session opened without a prompt, were both counted as
   working. Built-in slash commands (`/clear`, `/model`, `/plugin`) are now ignored as turns, while
   skills and `/init` still start one.
+- Switching one agent off during a scan no longer leaves the other agent's state out of date for up
+  to 30 seconds.
+- Claude Code hooks that finish out of order can no longer replace a newer event with an older one
+  (hook script v2; an installed script is upgraded automatically).
+- The hook script is restored when it is missing or not executable, at launch and when the drawer
+  finds the hook installed, so the drawer no longer says "Needs-you hook active" while nothing runs.
 
 ## [0.1.0] - 2026-12-13
 

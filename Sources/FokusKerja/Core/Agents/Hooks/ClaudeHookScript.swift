@@ -4,8 +4,9 @@ enum ClaudeHookScript {
     static let marker = "FokusKerja/claude-hook.sh"
     static let contents = #"""
     #!/bin/sh
-    # FokusKerja agent hook v1. Records only the event name, the session id and the time,
+    # FokusKerja agent hook v2. Records only the event name, the session id and the time,
     # one small file per session. It never reads or stores anything else from the payload.
+    now=$(date +%s)
     dir="$HOME/Library/Application Support/FokusKerja/agent-events/claude"
     payload=$(cat 2>/dev/null) || exit 0
     event=$(printf '%s' "$payload" | grep -o '"hook_event_name"[[:space:]]*:[[:space:]]*"[A-Za-z]*"' | head -n 1 | sed 's/.*"\([A-Za-z]*\)"$/\1/')
@@ -16,9 +17,13 @@ enum ClaudeHookScript {
     esac
     [ -n "$session" ] || exit 0
     mkdir -p "$dir" 2>/dev/null || exit 0
+    file="$dir/$session.json"
+    # Async hooks can finish out of order, so an event already on disk that started later wins.
+    old=$(sed -n 's/.*"t":\([0-9][0-9]*\).*/\1/p' "$file" 2>/dev/null)
+    [ -z "$old" ] || [ "$old" -le "$now" ] || exit 0
     tmp="$dir/.$session.$$"
-    printf '{"e":"%s","s":"%s","t":%s}\n' "$event" "$session" "$(date +%s)" > "$tmp" 2>/dev/null \
-      && mv -f "$tmp" "$dir/$session.json" 2>/dev/null
+    printf '{"e":"%s","s":"%s","t":%s}\n' "$event" "$session" "$now" > "$tmp" 2>/dev/null \
+      && mv -f "$tmp" "$file" 2>/dev/null
     rm -f "$tmp" 2>/dev/null
     exit 0
 

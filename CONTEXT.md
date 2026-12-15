@@ -82,7 +82,7 @@ The small pixel character that shows one Agent's State, drawn in the Popover and
 _Avoid_: Mascot, pet, avatar
 
 **Nudge**:
-The single, non-blocking signal given when an Agent finishes a turn while a Scrolling or Coffee session is running, telling the user their Agent is waiting. It never changes the timer, XP or the Scrolling Pool.
+The single, non-blocking signal given while a Scrolling or Coffee session is running when an Agent finishes a turn, or when Claude Code needs the user (a permission request reported by the Agent Hook). It tells the user an Agent is waiting on them. It never changes the timer, XP or the Scrolling Pool.
 _Avoid_: Alert, warning, penalty
 
 **Agent Hook**:

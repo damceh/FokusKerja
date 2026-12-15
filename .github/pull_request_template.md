@@ -21,7 +21,7 @@
 
 - [ ] User-visible changes are in `CHANGELOG.md` under `[Unreleased]`
 - [ ] A decision with real alternatives has an ADR in `docs/adr/`, and `README.md`, `DESIGN.md` and `docs/` match the behavior
-- [ ] No transcript text, hook payload text or other user data is stored, logged or shown
+- [ ] No agent transcript text or hook payload text is stored, logged or shown, and any other user data the change keeps is intentional and documented
 - [ ] Tests and manual checks use temporary paths, never real `~/.claude` or Application Support files
 - [ ] No new dependency or network access, and no idle loops or wakeups beyond what an opt-in feature needs
 

@@ -70,7 +70,9 @@ final class AgentObserver {
             states[kind] = .asleep
         }
         restartMonitoring()
-        if isOn && monitorsContinuously { requestRefresh() }
+        // Any change discards the scan in flight (see `generation`), so the Agents that stay
+        // enabled need a new one, whether this one was switched on or off.
+        if monitorsContinuously && !enabled.isEmpty { requestRefresh() }
     }
 
     // MARK: Refreshing

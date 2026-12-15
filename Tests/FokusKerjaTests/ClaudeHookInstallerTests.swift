@@ -286,41 +286,63 @@ final class ClaudeHookInstallerTests {
         try files.moveItem(at: from, to: target)
         try files.createSymbolicLink(at: from, withDestinationURL: target)
         let hook = installer()
-        #expect(throws: InstallError.unavailable) { try hook.updateScriptIfNeeded() }
+        #expect(throws: InstallError.unavailable) { try hook.repairScript() }
         #expect(throws: InstallError.unavailable) { try hook.install() }
         #expect(try files.destinationOfSymbolicLink(atPath: from.path) == target.path)
         #expect(try Data(contentsOf: script) == old)
         #expect(try Data(contentsOf: settings) == Data(original.utf8))
     }
 
-    @Test func refreshOnlyUpgradesAnExistingManagedScriptWithoutClaudeSettings() throws {
+    @Test func repairRestoresAMissingScriptWithoutReadingClaudeSettings() throws {
         let hook = installer()
-        try hook.updateScriptIfNeeded()
-        #expect(files.fileExists(atPath: support.path) == false)
-        try files.createDirectory(at: support, withIntermediateDirectories: true)
-        try Data("#!/bin/sh\n# FokusKerja agent hook v0. Old version\n".utf8).write(to: script)
-        try hook.updateScriptIfNeeded()
+        try hook.repairScript()
         #expect(try Data(contentsOf: script) == Data(ClaudeHookScript.contents.utf8))
         #expect(try mode(script) == 0o755)
-        let installed = try inode(script)
-        try hook.updateScriptIfNeeded()
-        #expect(try inode(script) == installed)
         #expect(files.fileExists(atPath: claude.path) == false)
+
+        try files.removeItem(at: script)
+        try hook.repairScript()
+        #expect(try Data(contentsOf: script) == Data(ClaudeHookScript.contents.utf8))
     }
 
     @Test(arguments: [
-        "#!/bin/sh\n# FokusKerja agent hook v1. Local edits\n",
+        "#!/bin/sh\n# FokusKerja agent hook v0. Old version\n",
+        "#!/bin/sh\n# FokusKerja agent hook v1. Previous version\n",
+    ])
+    func repairUpgradesAnOlderManagedScriptOnce(old: String) throws {
+        let hook = installer()
+        try files.createDirectory(at: support, withIntermediateDirectories: true)
+        try Data(old.utf8).write(to: script)
+        try hook.repairScript()
+        #expect(try Data(contentsOf: script) == Data(ClaudeHookScript.contents.utf8))
+        #expect(try mode(script) == 0o755)
+        let repaired = try inode(script)
+        try hook.repairScript()
+        #expect(try inode(script) == repaired)
+    }
+
+    @Test func repairMakesTheCurrentScriptExecutableAgain() throws {
+        let hook = installer()
+        try hook.repairScript()
+        try files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: script.path)
+        try hook.repairScript()
+        #expect(try mode(script) == 0o755)
+        #expect(try Data(contentsOf: script) == Data(ClaudeHookScript.contents.utf8))
+    }
+
+    @Test(arguments: [
+        "#!/bin/sh\n# FokusKerja agent hook v2. Local edits\n",
         "#!/bin/sh\n# FokusKerja agent hook v999. Future version\n",
         "#!/bin/sh\n# FokusKerja agent hook v0beta. Invalid version\n",
         "#!/bin/sh\n# Different script\n# FokusKerja agent hook v0. Not ours\n",
         "#!/bin/sh\nexit 0\n"
     ])
-    func refreshLeavesCurrentNewerAndUnmanagedScriptsAlone(text: String) throws {
+    func repairLeavesEditedNewerAndUnmanagedScriptsAlone(text: String) throws {
         try files.createDirectory(at: support, withIntermediateDirectories: true)
         try Data(text.utf8).write(to: script)
         try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: script.path)
         let previous = try inode(script)
-        try installer().updateScriptIfNeeded()
+        try installer().repairScript()
         #expect(try inode(script) == previous)
         #expect(try mode(script) == 0o600)
         #expect(try Data(contentsOf: script) == Data(text.utf8))

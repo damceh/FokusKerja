@@ -172,7 +172,11 @@ final class ClaudeHookStatus {
         func preview() -> Result<ClaudeHookInstaller.Preview, Error> {
             Result {
                 try Task.checkCancellation()
-                return try installer.preview()
+                let preview = try installer.preview()
+                // An entry whose script is gone does nothing, so restore the app's own file
+                // before the drawer reports the hook as active.
+                if preview.additions.isEmpty { try installer.repairScript() }
+                return preview
             }
         }
 
@@ -184,7 +188,7 @@ final class ClaudeHookStatus {
 
         func refreshScript() {
             // Startup maintenance is best effort. Never repair settings at launch.
-            try? installer.updateScriptIfNeeded()
+            try? installer.repairScript()
         }
     }
 }
