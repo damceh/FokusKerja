@@ -210,6 +210,9 @@ Tests/FokusKerjaTests/
 ```
 
 Engine tests drive an injected clock; UI is checked by running the app against `DESIGN.md`.
+
+How Agent Bots and the Claude Code hook work is in [`docs/agent-bots.md`](docs/agent-bots.md),
+decisions are in [`docs/adr/`](docs/adr/), and release history is in [`CHANGELOG.md`](CHANGELOG.md).
 Contributor and agent conventions live in [`AGENTS.md`](AGENTS.md), and the vendored agent skills
 under `.agents/` are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 

@@ -11,5 +11,5 @@ FokusKerja shows what omp and Claude Code are doing by watching the transcript f
 ## Consequences
 
 - Transcript files contain the user's whole conversation. The reader keeps only an enum and never stores, logs, shows or transmits any text from them; tests enforce that the parser's return type cannot carry text.
-- "Needs your permission" is not detectable passively. It arrives later through an optional Claude Code hook channel (plan 006), which will need its own ADR if it adds a listener.
+- "Needs your permission" is not detectable passively. It comes from an optional, user-approved Claude Code hook, which refines this decision for that one case: see [ADR 0002](0002-optional-claude-code-hook.md).
 - A format change in an agent silently degrades its Bot to Asleep rather than breaking the app.
