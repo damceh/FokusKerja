@@ -30,7 +30,9 @@ final class FakeClock {
 @MainActor
 final class RecordingFeedback: FeedbackService {
     private(set) var events: [FeedbackEvent] = []
-    override func prepare() {}
+    /// How many times the engine asked to prepare, which is when the permission prompt may show.
+    private(set) var prepareCalls = 0
+    override func prepare() { prepareCalls += 1 }
     override func send(_ event: FeedbackEvent) { events.append(event) }
     func reset() { events.removeAll() }
 }
