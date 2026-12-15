@@ -14,6 +14,17 @@ struct GamificationState: Codable, Equatable, Sendable {
         self.lastActiveDate = lastActiveDate
     }
 
+    /// Lenient: fields missing from older saved data take their defaults (see `LenientDecoding`).
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        totalXP = try c.decode(.totalXP, default: 0)
+        currentLevel = try c.decode(.currentLevel, default: 1)
+        streakDays = try c.decode(.streakDays, default: 0)
+        isCleanDay = try c.decode(.isCleanDay, default: true)
+        lastActiveDate = try c.decode(.lastActiveDate, default: Date.now)
+        lastStreakAwardDate = try c.decodeIfPresent(Date.self, forKey: .lastStreakAwardDate)
+    }
+
     /// XP needed to advance from `level` to `level + 1` (500 per level number).
     static func xpRequiredForNextLevel(_ level: Int) -> Int {
         500 * max(1, level)

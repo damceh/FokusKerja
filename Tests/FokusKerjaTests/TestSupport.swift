@@ -36,15 +36,24 @@ final class RecordingFeedback: FeedbackService {
 }
 
 /// A throwaway `UserDefaults` domain, removed by `cleanUp()`.
+///
+/// The domain is an absolute path inside the temporary directory, which `UserDefaults` accepts as
+/// a suite name and stores as a plist there. A named suite would instead leave an empty
+/// `~/Library/Preferences/<suite>.plist` behind for every test: cfprefsd writes that file
+/// asynchronously, so deleting it afterwards races and cannot be relied on.
 struct ScratchDefaults {
     let defaults: UserDefaults
-    private let suiteName = "fokuskerja.tests.\(UUID().uuidString)"
+    private let suitePath: String
 
     init() {
-        defaults = UserDefaults(suiteName: suiteName)!
+        let directory = FileManager.default.temporaryDirectory.appending(path: "fokuskerja-tests", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        suitePath = directory.appending(path: UUID().uuidString).path(percentEncoded: false)
+        defaults = UserDefaults(suiteName: suitePath)!
     }
 
     func cleanUp() {
-        defaults.removePersistentDomain(forName: suiteName)
+        defaults.removePersistentDomain(forName: suitePath)
+        try? FileManager.default.removeItem(atPath: suitePath + ".plist")
     }
 }

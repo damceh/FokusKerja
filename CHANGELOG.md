@@ -6,6 +6,25 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Saved progress (XP, level, streak, today's focus time and your settings) now loads even when a
+  future version adds new fields to it. Before, a single added field would have reset everything
+  to zero without a word.
+- If saved data ever cannot be read, FokusKerja keeps a copy of it
+  (`com.fokuskerja.macos.state.v1.unreadable` in its preferences) before starting fresh, and logs
+  the reason, instead of silently overwriting it.
+- The app bundle now declares its App Store category (Productivity) and a copyright line, which
+  Finder and the About panel show.
+- The package builds in the Swift 6 language mode.
+
+### Fixed
+
+- Running the test suite no longer leaves an empty `fokuskerja.tests.<UUID>.plist` file in
+  `~/Library/Preferences` for every test (about 35 per run). Developer machines only; the shipped app was
+  never affected. If you ran the tests before, delete the leftovers with
+  `rm ~/Library/Preferences/fokuskerja.tests.*.plist`.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
