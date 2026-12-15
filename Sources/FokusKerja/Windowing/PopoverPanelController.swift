@@ -13,6 +13,7 @@ final class PopoverPanelController {
     let visibility: PopoverVisibility
 
     private let animates: Bool
+    private let dismissesOnResignKey: Bool
     private let anchorFrame: @MainActor () -> NSRect?
     private let visibleFrame: @MainActor (NSRect) -> NSRect
     private let makeContent: ContentFactory
@@ -25,14 +26,21 @@ final class PopoverPanelController {
     private var resignObserver: NSObjectProtocol?
     private var closedByStatusPressAt: TimeInterval?
 
+    /// - Parameters:
+    ///   - animates: Fade the panel in and out. Tests turn it off to skip the animation.
+    ///   - dismissesOnResignKey: Close when the panel stops being the key window. Always on in
+    ///     the app; a test that fades the panel turns it off, because a CI runner deactivates the
+    ///     app right after `show()` and would otherwise close the popover mid-test.
     init(
         animates: Bool = true,
+        dismissesOnResignKey: Bool = true,
         visibility: PopoverVisibility? = nil,
         anchorFrame: @escaping @MainActor () -> NSRect?,
         visibleFrame: @escaping @MainActor (NSRect) -> NSRect = PopoverPanelController.screenVisibleFrame,
         makeContent: @escaping ContentFactory
     ) {
         self.animates = animates
+        self.dismissesOnResignKey = dismissesOnResignKey
         self.visibility = visibility ?? PopoverVisibility()
         self.anchorFrame = anchorFrame
         self.visibleFrame = visibleFrame
@@ -180,10 +188,12 @@ final class PopoverPanelController {
             return swallow ? nil : event
         }
 
-        resignObserver = NotificationCenter.default.addObserver(
-            forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.hide() }
+        if dismissesOnResignKey {
+            resignObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.hide() }
+            }
         }
     }
 

@@ -62,3 +62,4 @@ No linter/formatter configured. After any code change you MUST run `swift build`
 ## Testing & QA
 - Tests live in `Tests/FokusKerjaTests`. Existing XCTest files stay; new tests use Swift Testing (`@Test`, `#expect`). Engines take an injectable clock (`() -> Date`) and tests call `engine.tick()` after advancing it instead of sleeping; `FeedbackService` is subclassable so tests record events (`TestSupport.swift`). Run `swift test` after engine changes; UI is verified by launching `./scripts/run.sh`.
 - UI verification: launch via `./scripts/run.sh` and check the menu-bar popover and pill visually against `DESIGN.md`.
+- Window tests that fade the popover pass `dismissesOnResignKey: false`: a CI runner deactivates the app right after `show()`, so the "close on losing key" rule would otherwise close the popover mid-test. That rule has its own test, which posts `didResignKeyNotification`.
