@@ -45,20 +45,20 @@ class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
         let content = UNMutableNotificationContent()
         switch event {
         case .focusCompleted(let xp):
-            content.title = "Focus session complete"
-            content.body = xp > 0 ? "+\(xp) XP earned. Time for a break." : "Time for a break."
+            content.title = String(localized: "Focus session complete")
+            content.body = xp > 0 ? String(localized: "+\(xp) XP earned. Time for a break.") : String(localized: "Time for a break.")
         case .breakCompleted(let mode):
-            content.title = "\(mode.title) complete"
-            content.body = "Ready to get back to Focus?"
+            content.title = String(localized: "\(mode.title) complete")
+            content.body = String(localized: "Ready to get back to Focus?")
         case .agentFinished(let kind):
-            content.title = "\(kind.title) finished"
-            content.body = "Your agent is waiting. Back to Focus?"
+            content.title = String(localized: "\(kind.title) finished")
+            content.body = String(localized: "Your agent is waiting. Back to Focus?")
         case .agentNeedsYou(let kind):
-            content.title = "\(kind.title) needs you"
-            content.body = "Waiting for your permission."
+            content.title = String(localized: "\(kind.title) needs you")
+            content.body = String(localized: "Waiting for your permission.")
         case .overtimeStarted(let mode):
-            content.title = mode == .scrolling ? "Scrolling allowance used up" : "\(mode.title) is over"
-            content.body = "Overtime is draining \(GamificationEngine.overtimeDrainPerMinute) XP per minute. Back to Focus?"
+            content.title = mode == .scrolling ? String(localized: "Scrolling allowance used up") : String(localized: "\(mode.title) is over")
+            content.body = String(localized: "Overtime is draining \(GamificationEngine.overtimeDrainPerMinute) XP per minute. Back to Focus?")
         }
         return content
     }

@@ -32,21 +32,22 @@ struct AgentPresentation: Equatable {
 
     var stateText: String {
         switch state {
-        case .asleep: "Asleep"
-        case .working(let sessions): sessions > 1 ? "Working ×\(sessions)" : "Working"
-        case .waiting: "Waiting for you"
-        case .needsYou: "Needs you"
-        case .stopped: "Stopped"
+        case .asleep: String(localized: "Asleep")
+        case .working(let sessions): sessions > 1 ? String(localized: "Working ×\(sessions)") : String(localized: "Working")
+        case .waiting: String(localized: "Waiting for you")
+        case .needsYou: String(localized: "Needs you")
+        case .stopped: String(localized: "Stopped")
         }
     }
 
     var accessibilityLabel: String {
         switch state {
-        case .asleep: "\(name) is asleep"
-        case .working(let sessions): sessions > 1 ? "\(name) is working in \(sessions) sessions" : "\(name) is working"
-        case .waiting: "\(name) is waiting for you"
-        case .needsYou: "\(name) needs you"
-        case .stopped: "\(name) stopped"
+        case .asleep: String(localized: "\(name) is asleep")
+        case .working(let sessions):
+            sessions > 1 ? String(localized: "\(name) is working in \(sessions) sessions") : String(localized: "\(name) is working")
+        case .waiting: String(localized: "\(name) is waiting for you")
+        case .needsYou: String(localized: "\(name) needs you")
+        case .stopped: String(localized: "\(name) stopped")
         }
     }
 

@@ -17,7 +17,7 @@ struct PillPresentation: Equatable {
 
         if engine.isOvertime {
             timerText = TimeFormat.overtime(engine.overtimeSeconds)
-            subtitle = "-\(GamificationEngine.overtimeDrainPerMinute) XP/m • Overtime"
+            subtitle = String(localized: "-\(GamificationEngine.overtimeDrainPerMinute) XP/m • Overtime")
             accent = Graphite.systemRed
         } else {
             timerText = TimeFormat.clock(engine.remainingSeconds)

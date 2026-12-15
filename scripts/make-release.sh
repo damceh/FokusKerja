@@ -28,6 +28,8 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources" "$STAGING
 cp "$BINARY" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 cp Info.plist "$APP_BUNDLE/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+# English and Indonesian strings: Resources/Localizable.xcstrings becomes <lang>.lproj/Localizable.strings.
+xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP_BUNDLE/Contents/Resources"
 
 # The bundle holds one executable and no nested code, so `--deep` (deprecated) is not needed.
 codesign --force --sign - "$APP_BUNDLE"

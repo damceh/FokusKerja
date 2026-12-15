@@ -20,22 +20,22 @@ final class StatusItemMenuController: NSObject, NSMenuDelegate {
     init(launchAtLogin: LaunchAtLogin, actions: Actions) {
         self.launchAtLogin = launchAtLogin
         self.actions = actions
-        launchItem = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
+        launchItem = NSMenuItem(title: String(localized: "Launch at Login"), action: nil, keyEquivalent: "")
         super.init()
 
         menu.autoenablesItems = false
         menu.delegate = self
 
-        menu.addItem(item("About FokusKerja", #selector(about)))
-        menu.addItem(item("Check for Updates…", #selector(checkForUpdates)))
+        menu.addItem(item(String(localized: "About FokusKerja"), #selector(about)))
+        menu.addItem(item(String(localized: "Check for Updates…"), #selector(checkForUpdates)))
         menu.addItem(.separator())
         launchItem.target = self
         launchItem.action = #selector(toggleLaunchAtLogin)
         menu.addItem(launchItem)
         menu.addItem(.separator())
-        menu.addItem(item("Remove All Data & Hook…", #selector(removeAllData)))
+        menu.addItem(item(String(localized: "Remove All Data & Hook…"), #selector(removeAllData)))
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit FokusKerja", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "Quit FokusKerja"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.keyEquivalentModifierMask = .command
         quit.target = NSApplication.shared
         menu.addItem(quit)

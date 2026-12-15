@@ -200,6 +200,10 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 
 When notifications are denied, or allowed without alerts enabled, a `32 pt` recessed row sits below the mode grid: a `bell.slash` glyph, "Notifications are off. Overtime only plays a sound.", an `Open Settings` text button and a dismiss `xmark`. It appears and disappears with the drawer spring, like the Agents strip, and the window grows at once and shrinks after the animation. Dismissing is remembered; allowing notifications again clears the dismissal.
 
+## Languages
+
+English and Indonesian. Indonesian text is often longer (`Istirahat Singkat`, `Target Fokus Harian`), so a label in a fixed-width slot keeps `lineLimit(1)` and `minimumScaleFactor`, and wrapping text sits in slots that grow. Units follow the language: `2h 15m` becomes `2j 15m`, `/day` becomes `/hari`. Mode names, the status label and the overtime pill subtitle come from `String(localized:)`, so they change with the system language. The normal pill subtitle (`Focus • 1.3×`, `+40 XP • Focus`) is built from the localized mode name and carries no words of its own.
+
 ## Keyboard
 
 `⌃⌥F` toggles the popover system-wide. Inside the popover: `Space` Start / Pause / Resume (ignored while the task field is being edited, and in overtime), `⌘↩` Back to Focus, `⌘P` show or hide the pill. A held key does not repeat the action. The shortcut appears in the tooltip of the popover control it triggers (kept out of the VoiceOver label).

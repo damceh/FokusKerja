@@ -20,7 +20,7 @@ struct ClaudeHookOfferCard: View {
                     .onAppear(perform: scrollToActions)
             }
             HStack(spacing: Graphite.gapMD) {
-                Button(showsChanges ? "Hide changes" : "Show changes") { showsChanges.toggle() }
+                Button(showsChanges ? String(localized: "Hide changes") : String(localized: "Show changes")) { showsChanges.toggle() }
                     .frame(height: 28)
                 Spacer(minLength: 0)
                 Button("Not now") { status.decline() }
@@ -38,7 +38,9 @@ struct ClaudeHookOfferCard: View {
                 }
                 .buttonStyle(.tactilePress)
                 .disabled(!showsChanges)
-                .help(showsChanges ? "Back up settings.json and add the hook" : "Show changes before adding the hook")
+                .help(showsChanges
+                    ? String(localized: "Back up settings.json and add the hook")
+                    : String(localized: "Show changes before adding the hook"))
             }
         }
         .padding(Graphite.gapMD)

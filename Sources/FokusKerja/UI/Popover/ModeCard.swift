@@ -14,7 +14,7 @@ struct ModeCard: View {
     }
 
     private var scrollingMinutesLeft: String {
-        TimeFormat.minutes(engine.session.scrollingRemainingSeconds) + " left"
+        String(localized: "\(TimeFormat.minutes(engine.session.scrollingRemainingSeconds)) left")
     }
 
     var body: some View {
@@ -78,12 +78,14 @@ struct ModeCard: View {
 
     private var subtitle: String {
         if mode == .scrolling {
-            return "\(TimeFormat.minutes(engine.session.scrollingAllowanceSeconds))/day"
+            return String(localized: "\(TimeFormat.minutes(engine.session.scrollingAllowanceSeconds))/day")
         }
         return TimeFormat.minutes(engine.session.duration(for: mode))
     }
 
     private var accessibilityText: String {
-        mode == .scrolling ? "\(mode.title), \(scrollingMinutesLeft) today" : "\(mode.title), \(subtitle)"
+        mode == .scrolling
+            ? String(localized: "\(mode.title), \(scrollingMinutesLeft) today")
+            : "\(mode.title), \(subtitle)"
     }
 }

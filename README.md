@@ -43,6 +43,7 @@ how much time goes to scrolling.
   Your screen stays yours.
 - **Two ways to see it.** A menu-bar popover for control, and a small floating pill that stays on
   top while you work.
+- **English and Indonesian.** FokusKerja follows the system language and falls back to English.
 - **Keyboard.** **⌃⌥F** opens or closes the popover from any app. It needs no extra permission, but
   macOS does not stop two apps from claiming the same combination, so if another app also uses
   ⌃⌥F, both will react. In the popover: **Space** starts, pauses or resumes (not while you are
@@ -272,6 +273,10 @@ Tests/FokusKerjaTests/
 
 Engine tests drive an injected clock; UI is checked by running the app against `DESIGN.md`.
 
+Strings are in `Resources/Localizable.xcstrings` (English source, Indonesian translation). A new
+user-facing string needs an entry there with its Indonesian text, or `swift test` fails; see
+[ADR 0005](docs/adr/0005-hand-kept-string-catalog.md).
+
 How Agent Bots and the Claude Code hook work is in [`docs/agent-bots.md`](docs/agent-bots.md),
 decisions are in [`docs/adr/`](docs/adr/), and release history is in [`CHANGELOG.md`](CHANGELOG.md).
 Contributor and agent conventions live in [`AGENTS.md`](AGENTS.md), and the vendored agent skills
@@ -284,6 +289,7 @@ other setups. Not yet verified:
 
 - Multiple displays and the popover over full-screen Spaces
 - Running with Reduce Motion turned on
+- How the Indonesian text fits in the popover and the pill at every state (the layouts scale long labels down, but I have not looked at each one)
 - macOS versions other than the one above
 
 Issues and notes are welcome.

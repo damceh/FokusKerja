@@ -12,26 +12,26 @@ struct UpdateAlertContent: Equatable {
     init(outcome: UpdateChecker.Outcome, current: AppVersion) {
         switch outcome {
         case .available(let latest, let page):
-            title = "FokusKerja \(latest) is available"
-            message = "You have \(current). Open the release page to download the new version."
-            primaryButton = "Open Release Page"
-            secondaryButton = "Not Now"
+            title = String(localized: "FokusKerja \(latest.description) is available")
+            message = String(localized: "You have \(current.description). Open the release page to download the new version.")
+            primaryButton = String(localized: "Open Release Page")
+            secondaryButton = String(localized: "Not Now")
             link = page
         case .upToDate(let version):
-            title = "FokusKerja is up to date"
-            message = "Version \(version) is the latest release."
-            primaryButton = "OK"
+            title = String(localized: "FokusKerja is up to date")
+            message = String(localized: "Version \(version.description) is the latest release.")
+            primaryButton = String(localized: "OK")
             secondaryButton = nil
             link = nil
         case .failed(let failure):
-            title = "Couldn’t check for updates"
+            title = String(localized: "Couldn’t check for updates")
             message = switch failure {
-            case .offline: "There is no connection to GitHub right now. Check your internet connection and try again."
-            case .rateLimited: "GitHub is limiting requests from your network right now. Try again in a few minutes."
-            case .badResponse: "GitHub’s answer was not what FokusKerja expected."
+            case .offline: String(localized: "There is no connection to GitHub right now. Check your internet connection and try again.")
+            case .rateLimited: String(localized: "GitHub is limiting requests from your network right now. Try again in a few minutes.")
+            case .badResponse: String(localized: "GitHub’s answer was not what FokusKerja expected.")
             }
-            primaryButton = "Open Releases Page"
-            secondaryButton = "Cancel"
+            primaryButton = String(localized: "Open Releases Page")
+            secondaryButton = String(localized: "Cancel")
             link = UpdateChecker.releasesPage
         }
     }

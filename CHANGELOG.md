@@ -8,6 +8,10 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Added
 
+- **Indonesian.** FokusKerja now speaks Bahasa Indonesia as well as English, following the system
+  language (English for any other language). Menus, the popover, the pill, alerts and notifications
+  are all translated. The strings live in `Resources/Localizable.xcstrings`, and tests fail when
+  one is missing or out of date ([ADR 0005](docs/adr/0005-hand-kept-string-catalog.md)).
 - **Keyboard shortcuts.** **⌃⌥F** opens or closes the popover from any app. It needs no extra
   permission; macOS does not stop another app from claiming the same combination, in which case
   both react ([ADR 0004](docs/adr/0004-carbon-global-shortcut.md)). In the popover, **Space** starts,
