@@ -20,11 +20,15 @@
     <string>0.2.0</string>
     <key>CFBundleVersion</key>
     <string>2</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 damceh. Released under the MIT License.</string>
 </dict>
 </plist>
