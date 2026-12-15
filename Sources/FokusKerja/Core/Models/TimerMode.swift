@@ -10,10 +10,10 @@ enum TimerMode: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .focus: "Focus"
-        case .shortBreak: "Short Break"
-        case .coffee: "Coffee Time"
-        case .scrolling: "Scrolling"
+        case .focus: String(localized: "Focus")
+        case .shortBreak: String(localized: "Short Break")
+        case .coffee: String(localized: "Coffee Time")
+        case .scrolling: String(localized: "Scrolling")
         }
     }
 

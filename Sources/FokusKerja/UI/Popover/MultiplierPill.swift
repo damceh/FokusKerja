@@ -17,6 +17,6 @@ struct MultiplierPill: View {
                 Capsule().fill(clean ? Graphite.systemGreen.opacity(0.12) : Color.white.opacity(0.05))
             )
             .adaptiveAnimation(SpringCurves.stateChange, value: clean)
-            .accessibilityLabel(clean ? "Multiplier \(text)" : "Multiplier lost today")
+            .accessibilityLabel(clean ? String(localized: "Multiplier \(text)") : String(localized: "Multiplier lost today"))
     }
 }

@@ -17,13 +17,13 @@ enum TimeFormat {
         "+" + clock(seconds)
     }
 
-    /// `2h 15m`, `4h 00m`, `45m`, `0m`.
+    /// `2h 15m`, `4h 00m`, `45m`, `0m`. The hour unit is localized (`2j 15m` in Indonesian).
     static func hoursMinutes(_ seconds: Int) -> String {
         let totalMinutes = max(0, seconds) / 60
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
         guard hours > 0 else { return "\(minutes)m" }
-        return "\(hours)h \(minutes.formatted(.number.precision(.integerLength(2...))))m"
+        return String(localized: "\(hours)h \(minutes.formatted(.number.precision(.integerLength(2...))))m")
     }
 
     /// Whole minutes rounded up: `25m`.

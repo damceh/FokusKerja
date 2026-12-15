@@ -20,7 +20,7 @@ struct HeroTimerText: View {
             .frame(width: 150, height: 48)
             .adaptiveAnimation(SpringCurves.stateChange, value: overtime)
             .adaptiveAnimation(SpringCurves.stateChange, value: engine.activeMode)
-            .accessibilityLabel(overtime ? "Overtime" : "Time remaining")
+            .accessibilityLabel(overtime ? String(localized: "Overtime") : String(localized: "Time remaining"))
             .accessibilityValue(text)
     }
 }

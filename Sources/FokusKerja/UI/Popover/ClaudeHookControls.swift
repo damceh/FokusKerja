@@ -41,7 +41,7 @@ struct ClaudeHookControls: View {
 
 private struct ClaudeHookFailureRow: View {
     @Environment(ClaudeHookStatus.self) private var status
-    @State private var copyLabel = "Copy snippet"
+    @State private var copyLabel = String(localized: "Copy snippet")
     let message: String
     let snippet: String
 
@@ -51,7 +51,9 @@ private struct ClaudeHookFailureRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Graphite.gapMD) {
                 Button(copyLabel) {
-                    copyLabel = ClaudeHookControls.copySnippet(snippet, to: .general) ? "Copied" : "Copy failed. Retry"
+                    copyLabel = ClaudeHookControls.copySnippet(snippet, to: .general)
+                        ? String(localized: "Copied")
+                        : String(localized: "Copy failed. Retry")
                 }
                 Button("Try again") {
                     Task { await status.retry() }

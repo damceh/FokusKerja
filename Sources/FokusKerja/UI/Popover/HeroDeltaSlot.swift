@@ -6,7 +6,7 @@ struct HeroDeltaSlot: View {
     @Environment(TimerEngine.self) private var engine
 
     private var overtimeDeltaText: String {
-        let rate = "-\(GamificationEngine.overtimeDrainPerMinute) XP/m"
+        let rate = String(localized: "-\(GamificationEngine.overtimeDrainPerMinute) XP/m")
         let drained = engine.currentOvertimeXPDrained
         return drained > 0 ? "\(rate) · -\(drained)" : rate
     }

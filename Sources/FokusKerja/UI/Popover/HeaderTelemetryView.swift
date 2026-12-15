@@ -16,14 +16,14 @@ struct HeaderTelemetryView: View {
             HStack(spacing: 2) {
                 HeaderIconButton(
                     symbol: "pip.enter",
-                    label: isPillVisible ? "Hide floating pill" : "Show floating pill",
+                    label: isPillVisible ? String(localized: "Hide floating pill") : String(localized: "Show floating pill"),
                     tint: isPillVisible ? Graphite.systemBlue : Graphite.textTertiary,
-                    help: isPillVisible ? "Hide floating pill (⌘P)" : "Show floating pill (⌘P)",
+                    help: isPillVisible ? String(localized: "Hide floating pill (⌘P)") : String(localized: "Show floating pill (⌘P)"),
                     action: onTogglePill
                 )
                 HeaderIconButton(
                     symbol: "gearshape",
-                    label: "Quotas and durations",
+                    label: String(localized: "Quotas and durations"),
                     tint: Graphite.textTertiary,
                     action: onOpenSettings
                 )

@@ -39,7 +39,7 @@ struct QuotasDrawerView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Quotas and durations")
-            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityValue(isExpanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
 
             ScrollViewReader { proxy in
                 ScrollView {

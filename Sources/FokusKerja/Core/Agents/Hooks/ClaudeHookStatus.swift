@@ -180,15 +180,15 @@ final class ClaudeHookStatus {
             phase = .unavailable
             return
         case ClaudeHookInstaller.InstallError.changedWhileEditing:
-            message = "settings.json changed while editing. Nothing was changed. Try again."
+            message = String(localized: "settings.json changed while editing. Nothing was changed. Try again.")
         case ClaudeSettingsEditor.EditError.notValidJSON:
-            message = "settings.json is not valid JSON, so FokusKerja left it alone."
+            message = String(localized: "settings.json is not valid JSON, so FokusKerja left it alone.")
         case ClaudeSettingsEditor.EditError.unexpectedShape:
-            message = "settings.json has an unexpected structure, so FokusKerja left it alone."
+            message = String(localized: "settings.json has an unexpected structure, so FokusKerja left it alone.")
         case ClaudeSettingsEditor.EditError.validationFailed, ClaudeHookInstaller.InstallError.validationFailed:
-            message = "FokusKerja couldn’t verify the changes to settings.json. Try again."
+            message = String(localized: "FokusKerja couldn’t verify the changes to settings.json. Try again.")
         default:
-            message = "FokusKerja couldn’t check or update the Claude Code hook. Try again."
+            message = String(localized: "FokusKerja couldn’t check or update the Claude Code hook. Try again.")
         }
         phase = .failed(message: message, snippet: Self.snippet)
     }

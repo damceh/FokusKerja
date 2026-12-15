@@ -5,8 +5,8 @@ struct HeroStatusBadge: View {
     @Environment(TimerEngine.self) private var engine
 
     private var statusText: String {
-        if engine.isOvertime { return "Overtime" }
-        if engine.isPaused { return "Paused" }
+        if engine.isOvertime { return String(localized: "Overtime") }
+        if engine.isPaused { return String(localized: "Paused") }
         return engine.activeMode.title
     }
 

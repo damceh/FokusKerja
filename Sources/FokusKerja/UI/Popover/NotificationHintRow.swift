@@ -21,7 +21,7 @@ struct NotificationHintRow: View {
                 .font(Graphite.Typography.labelSM)
                 .foregroundStyle(Graphite.textSecondary)
                 .buttonStyle(.tactilePress)
-            HeaderIconButton(symbol: "xmark", label: "Dismiss", tint: Graphite.textMuted, action: onDismiss)
+            HeaderIconButton(symbol: "xmark", label: String(localized: "Dismiss"), tint: Graphite.textMuted, action: onDismiss)
         }
         .padding(.leading, Graphite.gapSM)
         .frame(minHeight: 32)

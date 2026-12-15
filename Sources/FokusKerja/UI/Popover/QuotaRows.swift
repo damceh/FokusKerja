@@ -31,14 +31,14 @@ struct QuotaRows: View {
             ) { engine.setDuration($0, for: .coffee) }
 
             QuotaRow(
-                title: "Daily Focus Goal", tint: Graphite.systemBlue,
+                title: String(localized: "Daily Focus Goal"), tint: Graphite.systemBlue,
                 valueText: TimeFormat.hoursMinutes(s.dailyFocusGoalSeconds),
                 seconds: s.dailyFocusGoalSeconds, step: 30 * 60, range: 30 * 60...12 * 3600,
                 isEditable: true
             ) { engine.setDailyFocusGoal($0) }
 
             QuotaRow(
-                title: "Scrolling / day", tint: TimerMode.scrolling.accentColor,
+                title: String(localized: "Scrolling / day"), tint: TimerMode.scrolling.accentColor,
                 valueText: TimeFormat.minutes(s.scrollingAllowanceSeconds),
                 seconds: s.scrollingAllowanceSeconds, step: 5 * 60, range: 0...120 * 60,
                 isEditable: engine.canEditQuota(for: .scrolling)

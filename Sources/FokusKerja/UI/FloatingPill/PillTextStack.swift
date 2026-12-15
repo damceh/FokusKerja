@@ -23,7 +23,7 @@ struct PillTextStack: View {
                 .frame(height: 12, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(pill.isOvertime ? "Overtime" : "Time remaining")
+        .accessibilityLabel(pill.isOvertime ? String(localized: "Overtime") : String(localized: "Time remaining"))
         .accessibilityValue("\(pill.timerText), \(pill.subtitle)")
     }
 }
