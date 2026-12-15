@@ -35,6 +35,32 @@ struct SessionState: Codable, Equatable, Sendable {
 
     var currentTask = ""
 
+    init() {}
+
+    /// Lenient: fields missing from older saved data take their defaults (see `LenientDecoding`).
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        activeMode = try c.decode(.activeMode, default: .focus)
+        plannedDurationSeconds = try c.decode(.plannedDurationSeconds, default: TimerMode.focus.defaultDuration)
+        sessionStartDate = try c.decodeIfPresent(Date.self, forKey: .sessionStartDate)
+        targetEndDate = try c.decodeIfPresent(Date.self, forKey: .targetEndDate)
+        pausedRemainingSeconds = try c.decodeIfPresent(Double.self, forKey: .pausedRemainingSeconds)
+        isRunning = try c.decode(.isRunning, default: false)
+        isOvertime = try c.decode(.isOvertime, default: false)
+        overtimeSeconds = try c.decode(.overtimeSeconds, default: 0)
+        isSnoozed = try c.decode(.isSnoozed, default: false)
+        overtimeDrainUnits = try c.decode(.overtimeDrainUnits, default: 0)
+        overtimeXPDrained = try c.decode(.overtimeXPDrained, default: 0)
+        dailyFocusSeconds = try c.decode(.dailyFocusSeconds, default: 0)
+        dailyFocusGoalSeconds = try c.decode(.dailyFocusGoalSeconds, default: Self.defaultDailyFocusGoalSeconds)
+        scrollingRemainingSeconds = try c.decode(.scrollingRemainingSeconds, default: TimerMode.scrolling.defaultDuration)
+        focusDurationSeconds = try c.decode(.focusDurationSeconds, default: TimerMode.focus.defaultDuration)
+        shortBreakDurationSeconds = try c.decode(.shortBreakDurationSeconds, default: TimerMode.shortBreak.defaultDuration)
+        coffeeDurationSeconds = try c.decode(.coffeeDurationSeconds, default: TimerMode.coffee.defaultDuration)
+        scrollingAllowanceSeconds = try c.decode(.scrollingAllowanceSeconds, default: TimerMode.scrolling.defaultDuration)
+        currentTask = try c.decode(.currentTask, default: "")
+    }
+
     /// Seconds left until `targetEndDate`, clamped at 0. Zero when no session is scheduled.
     func remainingSeconds(at now: Date) -> Int {
         guard let targetEndDate else { return 0 }
