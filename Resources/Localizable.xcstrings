@@ -1,0 +1,1513 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "\"Needs you\" is available for Claude Code only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Butuh kamu\" hanya tersedia untuk Claude Code."
+          }
+        }
+      }
+    },
+    "%@ complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ selesai"
+          }
+        }
+      }
+    },
+    "%@ finished": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ selesai"
+          }
+        }
+      }
+    },
+    "%@ is asleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sedang tidur"
+          }
+        }
+      }
+    },
+    "%@ is over": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sudah berakhir"
+          }
+        }
+      }
+    },
+    "%@ is waiting for you": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ menunggu kamu"
+          }
+        }
+      }
+    },
+    "%@ is working": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sedang bekerja"
+          }
+        }
+      }
+    },
+    "%@ is working in %lld sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bekerja di %lld sesi"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tersisa"
+          }
+        }
+      }
+    },
+    "%@ needs you": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ butuh kamu"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dari %@"
+          }
+        }
+      }
+    },
+    "%@ stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ berhenti"
+          }
+        }
+      }
+    },
+    "%@, %@ today": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@ hari ini"
+          }
+        }
+      }
+    },
+    "%@/day": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/hari"
+          }
+        }
+      }
+    },
+    "%lld of %lld XP": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dari %lld XP"
+          }
+        }
+      }
+    },
+    "%lldd": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldhr"
+          }
+        }
+      },
+      "comment": "Streak length in days, very short"
+    },
+    "%lldh %@m": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldj %@m"
+          }
+        }
+      },
+      "comment": "Hours and minutes; the hour unit is j (jam) in Indonesian"
+    },
+    "+%lld XP earned. Time for a break.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld XP didapat. Saatnya istirahat."
+          }
+        }
+      }
+    },
+    "-%lld XP/m": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-%lld XP/mnt"
+          }
+        }
+      },
+      "comment": "XP drained per minute in overtime"
+    },
+    "-%lld XP/m • Overtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-%lld XP/mnt • Lembur"
+          }
+        }
+      }
+    },
+    "About FokusKerja": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentang FokusKerja"
+          }
+        }
+      }
+    },
+    "Add hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah hook"
+          }
+        }
+      }
+    },
+    "Add the needs-you hook…": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan hook butuh-kamu…"
+          }
+        }
+      }
+    },
+    "Adds 7 small hooks to ~/.claude/settings.json so the bot can show \"Needs you\" the moment Claude asks for permission. A backup is made first, nothing else in the file changes, and you can remove it any time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menambahkan 7 hook kecil ke ~/.claude/settings.json agar bot bisa menampilkan \"Butuh kamu\" begitu Claude meminta izin. Cadangan dibuat dulu, tidak ada hal lain di file yang berubah, dan kamu bisa melepasnya kapan saja."
+          }
+        }
+      }
+    },
+    "Agent Bots (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent Bot (opsional)"
+          }
+        }
+      }
+    },
+    "Approve FokusKerja in Login Items": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setujui FokusKerja di Item Login"
+          }
+        }
+      }
+    },
+    "Asleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidur"
+          }
+        }
+      }
+    },
+    "Back to Focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali ke Fokus"
+          }
+        }
+      }
+    },
+    "Back to Focus (⌘↩)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali ke Fokus (⌘↩)"
+          }
+        }
+      }
+    },
+    "Back up settings.json and add the hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangkan settings.json dan tambahkan hook"
+          }
+        }
+      }
+    },
+    "Backup: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan: %@"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batal"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa Pembaruan…"
+          }
+        }
+      }
+    },
+    "Coffee Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waktu Kopi"
+          }
+        }
+      },
+      "comment": "Timer mode name"
+    },
+    "Collapsed": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tertutup"
+          }
+        }
+      }
+    },
+    "Confirm removal": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfirmasi pelepasan"
+          }
+        }
+      }
+    },
+    "Continue Without Removing": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjut Tanpa Melepas"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tersalin"
+          }
+        }
+      }
+    },
+    "Copy failed. Retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal menyalin. Coba lagi"
+          }
+        }
+      }
+    },
+    "Copy snippet": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin snippet"
+          }
+        }
+      }
+    },
+    "Couldn’t change Launch at Login": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa mengubah Buka saat Login"
+          }
+        }
+      }
+    },
+    "Couldn’t check for updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa memeriksa pembaruan"
+          }
+        }
+      }
+    },
+    "Current task": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas saat ini"
+          }
+        }
+      }
+    },
+    "Daily Focus Goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Fokus Harian"
+          }
+        }
+      }
+    },
+    "Daily Goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Harian"
+          }
+        }
+      }
+    },
+    "Daily goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target harian"
+          }
+        }
+      }
+    },
+    "Decrease %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurangi %@"
+          }
+        }
+      }
+    },
+    "Delete all FokusKerja data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus semua data FokusKerja?"
+          }
+        }
+      }
+    },
+    "Delete and Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus dan Keluar"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup"
+          }
+        }
+      }
+    },
+    "Expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perbesar"
+          }
+        }
+      },
+      "comment": "Pill button: open the popover"
+    },
+    "Expanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbuka"
+          }
+        }
+      }
+    },
+    "Focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fokus"
+          }
+        }
+      },
+      "comment": "Timer mode name, also the pill's call to action"
+    },
+    "Focus session complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi fokus selesai"
+          }
+        }
+      }
+    },
+    "FokusKerja %@ is available": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja %@ tersedia"
+          }
+        }
+      }
+    },
+    "FokusKerja added a hook to ~/.claude/settings.json. Remove it first, so Claude Code does not keep calling a script that is about to be deleted. You will see exactly what changes before anything is edited.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja menambahkan hook ke ~/.claude/settings.json. Lepas dulu supaya Claude Code tidak terus memanggil skrip yang akan dihapus. Kamu akan melihat persis apa yang berubah sebelum apa pun diedit."
+          }
+        }
+      }
+    },
+    "FokusKerja couldn’t check or update the Claude Code hook. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja tidak bisa memeriksa atau memperbarui hook Claude Code. Coba lagi."
+          }
+        }
+      }
+    },
+    "FokusKerja couldn’t verify the changes to settings.json. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja tidak bisa memverifikasi perubahan pada settings.json. Coba lagi."
+          }
+        }
+      }
+    },
+    "FokusKerja has to run from the app bundle, ideally from Applications. You can also change it in System Settings > General > Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja harus dijalankan dari bundel app, sebaiknya dari folder Aplikasi. Kamu juga bisa mengubahnya di Pengaturan Sistem > Umum > Item Login."
+          }
+        }
+      }
+    },
+    "FokusKerja is up to date": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja sudah yang terbaru"
+          }
+        }
+      }
+    },
+    "FokusKerja will quit now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FokusKerja akan keluar sekarang."
+          }
+        }
+      }
+    },
+    "GitHub is limiting requests from your network right now. Try again in a few minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub sedang membatasi permintaan dari jaringanmu. Coba lagi beberapa menit lagi."
+          }
+        }
+      }
+    },
+    "GitHub’s answer was not what FokusKerja expected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban GitHub tidak sesuai harapan FokusKerja."
+          }
+        }
+      }
+    },
+    "Hide changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembunyikan perubahan"
+          }
+        }
+      }
+    },
+    "Hide floating pill": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembunyikan pill mengambang"
+          }
+        }
+      }
+    },
+    "Hide floating pill (⌘P)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembunyikan pill mengambang (⌘P)"
+          }
+        }
+      }
+    },
+    "Increase %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah %@"
+          }
+        }
+      }
+    },
+    "Launch at Login": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka saat Login"
+          }
+        }
+      }
+    },
+    "Let Claude Code tell FokusKerja when it needs you?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biarkan Claude Code memberi tahu FokusKerja saat butuh kamu?"
+          }
+        }
+      }
+    },
+    "Level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld"
+          }
+        }
+      }
+    },
+    "Lv.%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lv.%lld"
+          }
+        }
+      }
+    },
+    "macOS needs your approval before FokusKerja can open at login. System Settings is open on Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS perlu persetujuanmu sebelum FokusKerja bisa terbuka saat login. Pengaturan Sistem sudah terbuka di Item Login."
+          }
+        }
+      }
+    },
+    "Multiplier %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengali %@"
+          }
+        }
+      }
+    },
+    "Multiplier lost today": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengali hilang hari ini"
+          }
+        }
+      }
+    },
+    "Needs you": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butuh kamu"
+          }
+        }
+      }
+    },
+    "Needs-you hook active": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hook butuh-kamu aktif"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti saja"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti Saja"
+          }
+        }
+      }
+    },
+    "Notifications are off. Overtime only plays a sound.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifikasi mati. Lembur hanya memutar suara."
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Open Release Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Halaman Rilis"
+          }
+        }
+      }
+    },
+    "Open Releases Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Halaman Rilis"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Pengaturan"
+          }
+        }
+      }
+    },
+    "Overtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembur"
+          }
+        }
+      },
+      "comment": "The state after a Coffee or Scrolling timer runs out"
+    },
+    "Overtime is draining %lld XP per minute. Back to Focus?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembur menguras %lld XP per menit. Kembali ke Fokus?"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeda"
+          }
+        }
+      }
+    },
+    "Pause (Space)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeda (Spasi)"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijeda"
+          }
+        }
+      }
+    },
+    "Quit FokusKerja": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar dari FokusKerja"
+          }
+        }
+      }
+    },
+    "Quotas & Durations": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuota & Durasi"
+          }
+        }
+      }
+    },
+    "Quotas and durations": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuota dan durasi"
+          }
+        }
+      }
+    },
+    "Reads agent activity, never stores conversation text.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membaca aktivitas agent, tidak pernah menyimpan teks percakapan."
+          }
+        }
+      }
+    },
+    "Ready to get back to Focus?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siap kembali ke Fokus?"
+          }
+        }
+      }
+    },
+    "Remove All Data & Hook…": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Semua Data & Hook…"
+          }
+        }
+      }
+    },
+    "Remove hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas hook"
+          }
+        }
+      }
+    },
+    "Remove the Claude Code hook first?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas hook Claude Code dulu?"
+          }
+        }
+      }
+    },
+    "Remove the hook, then FokusKerja asks before deleting its data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas hook-nya, lalu FokusKerja akan bertanya sebelum menghapus datanya."
+          }
+        }
+      }
+    },
+    "Remove these hooks from ~/.claude/settings.json?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas hook ini dari ~/.claude/settings.json?"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur ulang"
+          }
+        }
+      },
+      "comment": "Button: cancel the running session"
+    },
+    "Reset the running session to edit this": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur ulang sesi yang berjalan untuk mengubah ini"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan"
+          }
+        }
+      }
+    },
+    "Resume (Space)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan (Spasi)"
+          }
+        }
+      }
+    },
+    "Review Hook Removal": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinjau Pelepasan Hook"
+          }
+        }
+      }
+    },
+    "Scrolling": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolling"
+          }
+        }
+      },
+      "comment": "Timer mode name; the word is kept as is"
+    },
+    "Scrolling / day": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolling / hari"
+          }
+        }
+      }
+    },
+    "Scrolling allowance used up": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jatah scrolling habis"
+          }
+        }
+      }
+    },
+    "settings.json changed while editing. Nothing was changed. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "settings.json berubah saat diedit. Tidak ada yang diubah. Coba lagi."
+          }
+        }
+      }
+    },
+    "settings.json has an unexpected structure, so FokusKerja left it alone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "settings.json punya struktur yang tak terduga, jadi FokusKerja tidak menyentuhnya."
+          }
+        }
+      }
+    },
+    "settings.json is not valid JSON, so FokusKerja left it alone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "settings.json bukan JSON yang valid, jadi FokusKerja tidak menyentuhnya."
+          }
+        }
+      }
+    },
+    "Short Break": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Istirahat Singkat"
+          }
+        }
+      },
+      "comment": "Timer mode name"
+    },
+    "Show changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan perubahan"
+          }
+        }
+      }
+    },
+    "Show changes before adding the hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan perubahan sebelum menambahkan hook"
+          }
+        }
+      }
+    },
+    "Show floating pill": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan pill mengambang"
+          }
+        }
+      }
+    },
+    "Show floating pill (⌘P)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan pill mengambang (⌘P)"
+          }
+        }
+      }
+    },
+    "Snooze %lldm": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunda %lldm"
+          }
+        }
+      }
+    },
+    "Some data could not be deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebagian data tidak bisa dihapus"
+          }
+        }
+      }
+    },
+    "Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai"
+          }
+        }
+      }
+    },
+    "Start (Space)": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai (Spasi)"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti"
+          }
+        }
+      },
+      "comment": "Pill button: end the session"
+    },
+    "Stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti"
+          }
+        }
+      }
+    },
+    "Streak %lld days": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streak %lld hari"
+          }
+        }
+      }
+    },
+    "There is no connection to GitHub right now. Check your internet connection and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada koneksi ke GitHub saat ini. Periksa koneksi internetmu lalu coba lagi."
+          }
+        }
+      }
+    },
+    "This deletes your XP, level, streak, today's progress, your settings and the hook script, then quits FokusKerja. It cannot be undone. Move FokusKerja.app to the Trash yourself afterwards.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini menghapus XP, level, streak, progres hari ini, pengaturanmu, dan skrip hook, lalu menutup FokusKerja. Tindakan ini tidak bisa dibatalkan. Pindahkan FokusKerja.app ke Sampah sendiri setelahnya."
+          }
+        }
+      }
+    },
+    "Time for a break.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saatnya istirahat."
+          }
+        }
+      }
+    },
+    "Time remaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisa waktu"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba lagi"
+          }
+        }
+      }
+    },
+    "Version %@ is the latest release.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi %@ adalah rilis terbaru."
+          }
+        }
+      }
+    },
+    "Waiting for you": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu kamu"
+          }
+        }
+      }
+    },
+    "Waiting for your permission.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu izinmu."
+          }
+        }
+      }
+    },
+    "What are you focusing on?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang sedang kamu kerjakan?"
+          }
+        }
+      }
+    },
+    "Working": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekerja"
+          }
+        }
+      }
+    },
+    "Working ×%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekerja ×%lld"
+          }
+        }
+      }
+    },
+    "You have %@. Open the release page to download the new version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamu memakai %@. Buka halaman rilis untuk mengunduh versi barunya."
+          }
+        }
+      }
+    },
+    "Your agent is waiting. Back to Focus?": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent-mu sedang menunggu. Kembali ke Fokus?"
+          }
+        }
+      }
+    },
+    "• The login item is still registered. Remove it in System Settings > General > Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Item login masih terdaftar. Hapus di Pengaturan Sistem > Umum > Item Login."
+          }
+        }
+      }
+    },
+    "• ~/Library/Application Support/FokusKerja is still there. Delete it in Finder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• ~/Library/Application Support/FokusKerja masih ada. Hapus lewat Finder."
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,11 @@
     <string>com.fokuskerja.macos</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>id</string>
+    </array>
     <key>CFBundleName</key>
     <string>FokusKerja</string>
     <key>CFBundlePackageType</key>

@@ -16,6 +16,8 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 cp "Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 cp "Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+# English and Indonesian strings: Resources/Localizable.xcstrings becomes <lang>.lproj/Localizable.strings.
+xcrun xcstringstool compile "Resources/Localizable.xcstrings" --output-directory "$APP_BUNDLE/Contents/Resources"
 
 codesign --force --sign - "$APP_BUNDLE"
 
