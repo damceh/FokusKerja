@@ -15,8 +15,16 @@ struct LocalizationCatalogTests {
 
     private struct Entry {
         let key: String
-        let indonesian: String?
-        let state: String?
+        /// Language code to (state, value), for every translation the catalog has.
+        let translations: [String: (state: String?, value: String?)]
+    }
+
+    /// The languages the app declares besides its English source, from `Info.plist`.
+    private static func translatedLanguages() throws -> [String] {
+        let data = try Data(contentsOf: root.appending(path: "Info.plist"))
+        let plist = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let declared = try #require(plist["CFBundleLocalizations"] as? [String])
+        return declared.filter { $0 != "en" }.sorted()
     }
 
     private static func loadCatalog() throws -> [Entry] {
@@ -25,9 +33,12 @@ struct LocalizationCatalogTests {
         #expect(json["sourceLanguage"] as? String == "en")
         let strings = try #require(json["strings"] as? [String: [String: Any]])
         return strings.map { key, value in
-            let id = (value["localizations"] as? [String: Any])?["id"] as? [String: Any]
-            let unit = id?["stringUnit"] as? [String: Any]
-            return Entry(key: key, indonesian: unit?["value"] as? String, state: unit?["state"] as? String)
+            var translations: [String: (state: String?, value: String?)] = [:]
+            for (language, localization) in (value["localizations"] as? [String: Any]) ?? [:] {
+                let unit = (localization as? [String: Any])?["stringUnit"] as? [String: Any]
+                translations[language] = (unit?["state"] as? String, unit?["value"] as? String)
+            }
+            return Entry(key: key, translations: translations)
         }.sorted { $0.key < $1.key }
     }
 
@@ -54,20 +65,33 @@ struct LocalizationCatalogTests {
 
     // MARK: Catalog
 
-    @Test func everyKeyHasACompleteIndonesianTranslation() throws {
+    @Test func theCatalogAndInfoPlistDeclareTheSameLanguages() throws {
+        let declared = try Self.translatedLanguages()
+        let inCatalog = Set(try Self.loadCatalog().flatMap { $0.translations.keys }).subtracting(["en"])
+
+        #expect(declared == inCatalog.sorted(), "CFBundleLocalizations \(declared) vs catalog \(inCatalog.sorted())")
+        #expect(declared.contains("id"))
+    }
+
+    @Test func everyKeyHasACompleteTranslationInEveryDeclaredLanguage() throws {
         let catalog = try Self.loadCatalog()
         #expect(catalog.count > 100)
 
-        for entry in catalog {
-            #expect(entry.state == "translated", "\(entry.key): state is \(entry.state ?? "missing")")
-            #expect(entry.indonesian?.isEmpty == false, "\(entry.key): no Indonesian text")
+        for language in try Self.translatedLanguages() {
+            for entry in catalog {
+                let translation = entry.translations[language]
+                #expect(translation?.state == "translated", "[\(language)] \(entry.key): state is \(translation?.state ?? "missing")")
+                #expect(translation?.value?.isEmpty == false, "[\(language)] \(entry.key): no text")
+            }
         }
     }
 
     @Test func aTranslationKeepsTheEnglishPlaceholders() throws {
-        for entry in try Self.loadCatalog() {
-            let translated = Self.placeholders(in: entry.indonesian ?? "")
-            #expect(translated == Self.placeholders(in: entry.key), "\(entry.key) -> \(entry.indonesian ?? "")")
+        for language in try Self.translatedLanguages() {
+            for entry in try Self.loadCatalog() {
+                let translated = Self.placeholders(in: entry.translations[language]?.value ?? "")
+                #expect(translated == Self.placeholders(in: entry.key), "[\(language)] \(entry.key) -> \(entry.translations[language]?.value ?? "")")
+            }
         }
     }
 
@@ -169,12 +193,16 @@ struct LocalizationCatalogTests {
     }
 
     @Test(.enabled(if: LocalizationCatalogTests.canCompile))
-    func theCatalogCompilesToBothLanguages() throws {
+    func theCatalogCompilesToEveryDeclaredLanguage() throws {
         let (_, directory) = try Self.compiledIndonesianBundle()
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        #expect(FileManager.default.fileExists(atPath: directory.appending(path: "id.lproj/Localizable.strings").path))
-        #expect(FileManager.default.fileExists(atPath: directory.appending(path: "en.lproj/Localizable.strings").path))
+        for language in ["en"] + (try Self.translatedLanguages()) {
+            #expect(
+                FileManager.default.fileExists(atPath: directory.appending(path: "\(language).lproj/Localizable.strings").path),
+                "no \(language).lproj in the compiled catalog"
+            )
+        }
     }
 
     /// Proves the key `String(localized:)` builds for each kind of interpolation, which is what a

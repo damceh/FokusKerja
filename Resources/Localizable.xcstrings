@@ -562,7 +562,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perbesar"
+            "value": "Buka"
           }
         }
       },
@@ -663,7 +663,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "FokusKerja sudah yang terbaru"
+            "value": "FokusKerja sudah versi terbaru"
           }
         }
       }

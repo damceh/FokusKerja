@@ -202,7 +202,7 @@ When notifications are denied, or allowed without alerts enabled, a `32 pt` rece
 
 ## Languages
 
-English and Indonesian. Indonesian text is often longer (`Istirahat Singkat`, `Target Fokus Harian`), so a label in a fixed-width slot keeps `lineLimit(1)` and `minimumScaleFactor`, and wrapping text sits in slots that grow. Units follow the language: `2h 15m` becomes `2j 15m`, `/day` becomes `/hari`. Mode names, the status label and the pill subtitle come from `String(localized:)`, so they change with the system language.
+English and Indonesian. Indonesian text is often longer (`Istirahat Singkat`, `Target Fokus Harian`), so a label in a fixed-width slot keeps `lineLimit(1)` and `minimumScaleFactor`, and wrapping text sits in slots that grow. Units follow the language: `2h 15m` becomes `2j 15m`, `/day` becomes `/hari`. Mode names, the status label and the overtime pill subtitle come from `String(localized:)`, so they change with the system language. The normal pill subtitle (`Focus • 1.3×`, `+40 XP • Focus`) is built from the localized mode name and carries no words of its own.
 
 ## Keyboard
 
