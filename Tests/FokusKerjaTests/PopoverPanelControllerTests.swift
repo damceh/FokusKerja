@@ -171,8 +171,8 @@ struct PopoverPanelControllerTests {
     /// depend on real window focus.
     @Test(arguments: [true, false])
     func losingKeyClosesThePopoverOnlyWhenAsked(dismissesOnResignKey: Bool) async throws {
-        // A distinct anchor gives this panel a frame no other test's panel has.
-        let uniqueAnchor = NSRect(x: 913, y: 851, width: 32, height: 24)
+        // Cases run in parallel, so each gets an anchor, and so a panel frame, of its own.
+        let uniqueAnchor = NSRect(x: dismissesOnResignKey ? 913 : 953, y: 851, width: 32, height: 24)
         let screen = screen
         let controller = PopoverPanelController(
             animates: false,
