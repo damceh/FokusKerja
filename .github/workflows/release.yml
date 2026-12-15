@@ -1,0 +1,70 @@
+name: Release
+
+# Pushing a tag like v0.3.0 tests the code, builds the universal DMG and opens a DRAFT GitHub
+# release with the DMG, its SHA-256 and the CHANGELOG notes. Review the draft, then publish it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Pinned like ci.yml so image upgrades are deliberate.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Test
+        run: swift test
+
+      - name: Build the DMG
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: ./scripts/make-release.sh
+
+      - name: Write the release notes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          DMG="dist/FokusKerja-${VERSION}.dmg"
+          {
+            ./scripts/release-notes.sh "$VERSION"
+            echo
+            echo "## Download"
+            echo
+            echo "\`FokusKerja-${VERSION}.dmg\` is ad-hoc signed and not notarized. The first launch needs"
+            echo "**Open Anyway** in System Settings > Privacy & Security; see the"
+            echo "[README](https://github.com/${GITHUB_REPOSITORY}#download)."
+            echo
+            echo "SHA-256:"
+            echo
+            echo '```'
+            shasum -a 256 "$DMG" | awk '{print $1 "  FokusKerja-'"${VERSION}"'.dmg"}'
+            echo '```'
+          } > dist/release-notes.md
+          cat dist/release-notes.md
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          gh release create "$RELEASE_TAG" "dist/FokusKerja-${VERSION}.dmg" \
+            --draft \
+            --verify-tag \
+            --title "FokusKerja ${VERSION}" \
+            --notes-file dist/release-notes.md
