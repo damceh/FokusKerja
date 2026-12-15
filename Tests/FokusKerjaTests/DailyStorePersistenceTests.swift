@@ -168,4 +168,41 @@ struct DailyStorePersistenceTests {
 
         #expect(scratch.defaults.data(forKey: DailyStore.unreadableKey(for: DailyStore.defaultKey)) == first)
     }
+
+    @Test func aLaterUnreadableStateIsKeptInASecondSlot() {
+        let scratch = ScratchDefaults()
+        defer { scratch.cleanUp() }
+        let store = makeStore(scratch)
+        let first = Data(#"{"first": "#.utf8)
+        let second = Data(#"{"second": "#.utf8)
+        let third = Data(#"{"third": "#.utf8)
+        let firstKey = DailyStore.unreadableKey(for: DailyStore.defaultKey)
+        let latestKey = DailyStore.latestUnreadableKey(for: DailyStore.defaultKey)
+
+        scratch.defaults.set(first, forKey: DailyStore.defaultKey)
+        _ = store.load()
+        scratch.defaults.set(second, forKey: DailyStore.defaultKey)
+        _ = store.load()
+        #expect(scratch.defaults.data(forKey: firstKey) == first)
+        #expect(scratch.defaults.data(forKey: latestKey) == second)
+
+        scratch.defaults.set(third, forKey: DailyStore.defaultKey)
+        _ = store.load()
+        #expect(scratch.defaults.data(forKey: firstKey) == first)
+        #expect(scratch.defaults.data(forKey: latestKey) == third)
+    }
+
+    @Test func theSameUnreadableDataOnEveryLaunchIsKeptOnce() {
+        let scratch = ScratchDefaults()
+        defer { scratch.cleanUp() }
+        let store = makeStore(scratch)
+        let garbage = Data(#"{"broken": "#.utf8)
+
+        scratch.defaults.set(garbage, forKey: DailyStore.defaultKey)
+        _ = store.load()
+        _ = store.load()
+
+        #expect(scratch.defaults.data(forKey: DailyStore.unreadableKey(for: DailyStore.defaultKey)) == garbage)
+        #expect(scratch.defaults.data(forKey: DailyStore.latestUnreadableKey(for: DailyStore.defaultKey)) == nil)
+    }
 }
