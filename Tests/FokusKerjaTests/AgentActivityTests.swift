@@ -282,7 +282,7 @@ private final class StubSessionSource: SessionFileSource, @unchecked Sendable {
             return gate
         }
         pending?.entered.signal()
-        pending?.release.wait()
+        _ = pending?.release.wait(timeout: .now() + 10)
         return lock.withLock {
             asked.insert(kind)
             return (entries[kind] ?? [:]).compactMap { name, entry in
@@ -372,11 +372,15 @@ struct AgentObserverTests {
         source.set(.omp, modified: clock.now, lines: finished)
         let scan = source.blockNextRead()
         observer.requestRefresh()
-        await withCheckedContinuation { continuation in
+        let entered = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             DispatchQueue.global().async {
-                scan.entered.wait()
-                continuation.resume()
+                continuation.resume(returning: scan.entered.wait(timeout: .now() + 5) == .success)
             }
+        }
+        guard entered else {
+            Issue.record("No scan reached the source, so the refresh could not be tested")
+            scan.release.signal()
+            return
         }
         observer.setEnabled(.claudeCode, false)
         scan.release.signal()
