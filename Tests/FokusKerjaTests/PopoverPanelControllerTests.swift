@@ -12,11 +12,12 @@ struct PopoverPanelControllerTests {
         _ = NSApplication.shared
     }
 
-    private func makeController(animates: Bool = false) -> PopoverPanelController {
+    private func makeController(animates: Bool = false, dismissesOnResignKey: Bool = true) -> PopoverPanelController {
         let anchor = anchor
         let screen = screen
         return PopoverPanelController(
             animates: animates,
+            dismissesOnResignKey: dismissesOnResignKey,
             anchorFrame: { anchor },
             visibleFrame: { _ in screen },
             makeContent: { _ in NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 500)) }
@@ -166,9 +167,35 @@ struct PopoverPanelControllerTests {
         #expect(controller.panelFrame?.maxY == top)
     }
 
+    /// Posts the notification AppKit sends when the panel stops being key, so the test does not
+    /// depend on real window focus.
+    @Test(arguments: [true, false])
+    func losingKeyClosesThePopoverOnlyWhenAsked(dismissesOnResignKey: Bool) async throws {
+        // A distinct anchor gives this panel a frame no other test's panel has.
+        let uniqueAnchor = NSRect(x: 913, y: 851, width: 32, height: 24)
+        let screen = screen
+        let controller = PopoverPanelController(
+            animates: false,
+            dismissesOnResignKey: dismissesOnResignKey,
+            anchorFrame: { uniqueAnchor },
+            visibleFrame: { _ in screen },
+            makeContent: { _ in NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 500)) }
+        )
+        controller.show()
+        defer { controller.hide() }
+        let frame = try #require(controller.panelFrame)
+        let panel = try #require(NSApp.windows.first { $0 is PopoverPanel && $0.frame == frame })
+
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: panel)
+        try await Task.sleep(for: .milliseconds(50))
+
+        #expect(controller.isPresented == !dismissesOnResignKey)
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func fadingOutKeepsThePanelUntilTheFadeEnds() async {
-        let controller = makeController(animates: true)
+        // Losing key would close the popover before the test reaches `hide()`.
+        let controller = makeController(animates: true, dismissesOnResignKey: false)
         controller.show()
         await controller.waitForTransition()
 
@@ -183,7 +210,7 @@ struct PopoverPanelControllerTests {
 
     @Test(.timeLimit(.minutes(1)))
     func reopeningDuringTheFadeOutKeepsItOpen() async {
-        let controller = makeController(animates: true)
+        let controller = makeController(animates: true, dismissesOnResignKey: false)
         controller.show()
         await controller.waitForTransition()
 
