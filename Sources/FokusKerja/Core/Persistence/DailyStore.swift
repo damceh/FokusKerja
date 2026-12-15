@@ -9,12 +9,16 @@ import os
 ///
 /// Saved progress must never vanish silently: models decode leniently (a missing field takes its
 /// default), and data that still cannot be decoded is copied to `unreadableKey(for:)` before the
-/// app starts fresh.
+/// app starts fresh. The first copy is never overwritten; a later, different failure goes to a
+/// second slot (`latestUnreadableKey(for:)`) that always holds the newest one.
 final class DailyStore {
     static let defaultKey = "com.fokuskerja.macos.state.v1"
 
-    /// Where undecodable data is kept for recovery.
+    /// Where the first undecodable data is kept for recovery. Never overwritten.
     static func unreadableKey(for key: String) -> String { key + ".unreadable" }
+
+    /// Where the newest undecodable data is kept when it differs from the first copy.
+    static func latestUnreadableKey(for key: String) -> String { unreadableKey(for: key) + ".latest" }
 
     private static let logger = Logger(subsystem: "com.fokuskerja.macos", category: "persistence")
 
@@ -45,9 +49,27 @@ final class DailyStore {
         do {
             return applyingDailyReset(try decoder.decode(PersistedState.self, from: data))
         } catch {
-            defaults.set(data, forKey: Self.unreadableKey(for: key))
-            Self.logger.error("Saved state is unreadable and was kept aside: \(String(describing: error), privacy: .public)")
+            Self.keepAside(data, error: error, defaults: defaults, key: key)
             return fresh
+        }
+    }
+
+    /// Copies undecodable `data` aside. The first copy is the data that was lost, so it is never
+    /// overwritten; a different later failure is kept in a second slot so it is not lost either.
+    private static func keepAside(_ data: Data, error: any Error, defaults: UserDefaults, key: String) {
+        let first = unreadableKey(for: key)
+        let latest = latestUnreadableKey(for: key)
+        let reason = String(describing: error)
+        switch defaults.data(forKey: first) {
+        case nil:
+            defaults.set(data, forKey: first)
+            logger.error("Saved state is unreadable and was kept aside: \(reason, privacy: .public)")
+        case data:
+            // The same data fails again on every launch until something is saved over it.
+            logger.error("Saved state is still unreadable; the copy kept earlier is identical: \(reason, privacy: .public)")
+        default:
+            defaults.set(data, forKey: latest)
+            logger.error("Saved state is unreadable again; kept as the latest copy next to the first: \(reason, privacy: .public)")
         }
     }
 
