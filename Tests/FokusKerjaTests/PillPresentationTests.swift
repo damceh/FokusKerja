@@ -22,7 +22,7 @@ struct PillPresentationTests {
 
         let pill = PillPresentation(engine: engine)
         #expect(pill.timerText == "18:18")
-        #expect(pill.subtitle == "Focus • 1.0×")
+        #expect(pill.subtitle == "Focus • \(TimeFormat.multiplier(1.0))")
         #expect(pill.isOvertime == false)
     }
 
@@ -57,6 +57,6 @@ struct PillPresentationTests {
         #expect(pill.isOvertime == false)
         #expect(pill.timerText == "25:00")
         // Overtime earlier today voided the clean-day bonus, which the pill must keep showing.
-        #expect(pill.subtitle == "Focus • 1.0×")
+        #expect(pill.subtitle == "Focus • \(TimeFormat.multiplier(1.0))")
     }
 }

@@ -63,6 +63,9 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Fixed
 
+- The multiplier in the popover and the pill (`1.3×`) follows the region's decimal separator, so it
+  reads `1,3×` with an Indonesian region. The tests used to assume a decimal point and failed on a
+  Mac set to Indonesia.
 - Running the test suite no longer leaves an empty `fokuskerja.tests.<UUID>.plist` file in
   `~/Library/Preferences` for every test (about 35 per run). Developer machines only; the shipped app was
   never affected. If you ran the tests before, delete the leftovers with

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import FokusKerja
 
@@ -38,6 +39,16 @@ struct TimeFormatTests {
 
     @Test(arguments: [(1.0, "1.0×"), (1.1, "1.1×"), (1.3, "1.3×"), (1.5, "1.5×")])
     func multiplierShowsOneDecimal(value: Double, expected: String) {
-        #expect(TimeFormat.multiplier(value) == expected)
+        #expect(TimeFormat.multiplier(value, locale: Locale(identifier: "en_US")) == expected)
+    }
+
+    @Test(arguments: [(1.0, "1,0×"), (1.3, "1,3×"), (1.5, "1,5×")])
+    func multiplierUsesTheDecimalCommaWhereTheRegionDoes(value: Double, expected: String) {
+        #expect(TimeFormat.multiplier(value, locale: Locale(identifier: "id_ID")) == expected)
+    }
+
+    @Test func multiplierFollowsTheCurrentRegionByDefault() {
+        // The result depends on the machine's region, so compare with the same locale spelled out.
+        #expect(TimeFormat.multiplier(1.3) == TimeFormat.multiplier(1.3, locale: .current))
     }
 }
