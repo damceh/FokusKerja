@@ -2,21 +2,21 @@ import AppKit
 import Observation
 
 /// Owns the menu bar item: the Hero Focus Ring glyph plus a live countdown, a click that toggles
-/// the popover, and a right-click menu with Quit.
+/// the popover, and a right-click menu (built by `StatusItemMenuController`).
 @MainActor
 final class StatusItemController: NSObject {
     private let statusItem: NSStatusItem
     private let engine: TimerEngine
     private let onPress: (_ timestamp: TimeInterval) -> Void
-    private let menu = NSMenu()
+    private let menu: NSMenu
 
-    init(engine: TimerEngine, onPress: @escaping (_ timestamp: TimeInterval) -> Void) {
+    init(engine: TimerEngine, menu: NSMenu, onPress: @escaping (_ timestamp: TimeInterval) -> Void) {
         self.engine = engine
+        self.menu = menu
         self.onPress = onPress
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         configureButton()
-        configureMenu()
     }
 
     isolated deinit {
@@ -64,12 +64,6 @@ final class StatusItemController: NSObject {
         // On release, like a normal button. Acting on press runs the action inside the button's
         // mouse-tracking loop, which starves the popover of events until that loop ends.
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-    }
-
-    private func configureMenu() {
-        let quit = NSMenuItem(title: "Quit FokusKerja", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quit.target = NSApp
-        menu.addItem(quit)
     }
 
     // MARK: Clicks

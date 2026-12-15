@@ -17,7 +17,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let popoverVisibility = PopoverVisibility()
 
     private var statusItemController: StatusItemController?
+    private var statusMenuController: StatusItemMenuController?
     private var popoverController: PopoverPanelController?
+    private let launchAtLogin = LaunchAtLogin()
+    private var removeAllDataFlow: RemoveAllDataFlow?
+    private var isCheckingForUpdates = false
 
     override init() {
         let feedback = FeedbackService()
@@ -38,7 +42,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let statusItem = StatusItemController(engine: engine) { [weak self] timestamp in
+        let menuController = StatusItemMenuController(
+            launchAtLogin: launchAtLogin,
+            actions: .init(
+                about: { AppDialogs.showAbout() },
+                checkForUpdates: { [weak self] in self?.checkForUpdates() },
+                toggleLaunchAtLogin: { [weak self] in self?.toggleLaunchAtLogin() },
+                removeAllData: { [weak self] in self?.removeAllDataFlow?.start() }
+            )
+        )
+        let statusItem = StatusItemController(engine: engine, menu: menuController.menu) { [weak self] timestamp in
             self?.popoverController?.handleStatusItemPress(timestamp: timestamp)
         }
         let popover = PopoverPanelController(
@@ -53,12 +66,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let nudger = AgentNudger(engine: engine, feedback: feedback, model: agentNudges)
         agentObserver.onTransition = { kind, old, new in nudger.handle(kind: kind, old: old, new: new) }
 
+        removeAllDataFlow = RemoveAllDataFlow(
+            hookStatus: claudeHookStatus,
+            prompts: SystemRemovalPrompts(),
+            erase: { AppDataEraser().erase() },
+            showHookRemoval: { [weak popover] in popover?.show() },
+            // Straight out: nothing may write the erased state back, and no tick can run between
+            // the erase and the exit.
+            quit: { exit(0) }
+        )
+
         statusItemController = statusItem
+        statusMenuController = menuController
         popoverController = popover
         agentNudger = nudger
         statusItem.start()
         feedback.prepare()
         Task { await claudeHookStatus.refreshScriptAtLaunch() }
+    }
+
+    // MARK: Status item menu
+
+    /// One request to GitHub, only when the user asks, and never two at once.
+    private func checkForUpdates() {
+        guard !isCheckingForUpdates else { return }
+        isCheckingForUpdates = true
+        let current = AppVersion.current ?? AppVersion("0.0.0")!
+        Task { @MainActor [weak self] in
+            let outcome = await UpdateChecker(current: current).check()
+            self?.isCheckingForUpdates = false
+            AppDialogs.show(UpdateAlertContent(outcome: outcome, current: current))
+        }
+    }
+
+    private func toggleLaunchAtLogin() {
+        switch launchAtLogin.toggle() {
+        case .changed: break
+        case .needsApproval: AppDialogs.showLoginItemNeedsApproval()
+        case .failed: AppDialogs.showLoginItemFailed()
+        }
     }
 
     // MARK: Popover and pill
