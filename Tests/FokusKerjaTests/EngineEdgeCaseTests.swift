@@ -65,9 +65,9 @@ final class StreakRolloverTests: XCTestCase {
         let today = calendar.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 9))!
         let lastGoal = calendar.date(byAdding: .day, value: -lastGoalDaysAgo, to: today)!
 
-        let suite = "fokuskerja.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let scratch = ScratchDefaults()
+        defer { scratch.cleanUp() }
+        let defaults = scratch.defaults
 
         var gamification = GamificationState(lastActiveDate: lastGoal)
         gamification.streakDays = streak
