@@ -19,7 +19,23 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The write token must not sit in .git/config while the tests and the build run.
+          # Only the last step authenticates, through GH_TOKEN.
+          persist-credentials: false
+
+      - name: Check the tag, the version and the CHANGELOG entry
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          # Fail in seconds, before the tests and the build.
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)"
+          if [ "$RELEASE_TAG" != "v${VERSION}" ]; then
+            echo "error: tag ${RELEASE_TAG} does not match CFBundleShortVersionString ${VERSION} in Info.plist" >&2
+            exit 1
+          fi
+          ./scripts/release-notes.sh "$VERSION" > /dev/null
 
       - name: Show toolchain
         run: |

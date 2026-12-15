@@ -91,8 +91,10 @@ focus from whatever you're typing in.
 
 1. Download `FokusKerja-<version>.dmg` from the
    [latest release](https://github.com/damceh/FokusKerja/releases/latest).
-2. Open it and drag **FokusKerja** into **Applications**.
-3. Open the app. It lives in the menu bar and has no Dock icon.
+2. Check it: the release notes list the DMG's SHA-256, and `shasum -a 256 FokusKerja-<version>.dmg`
+   must print the same value. Do this before you get past the warning below.
+3. Open the DMG and drag **FokusKerja** into **Applications**.
+4. Open the app. It lives in the menu bar and has no Dock icon.
 
 > [!IMPORTANT]
 > FokusKerja is not notarized by Apple, so macOS blocks it the first time. This is expected for an
@@ -102,13 +104,13 @@ focus from whatever you're typing in.
 >   **System Settings > Privacy & Security**, scroll to the message about FokusKerja and click
 >   **Open Anyway**.
 > - **macOS 14:** right-click the app and choose **Open**, then **Open** again.
-> - **Any version, from Terminal:** `xattr -dr com.apple.quarantine /Applications/FokusKerja.app`
->   removes the quarantine flag, then open the app normally.
+> - **Any version, from Terminal:** after checking the DMG (step 2),
+>   `xattr -dr com.apple.quarantine /Applications/FokusKerja.app` removes the quarantine flag, and
+>   you can open the app normally.
 >
 > If you'd rather not, [build it from source](#build-from-source). It takes a minute.
 
-Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2). Each release lists the
-DMG's SHA-256 in its notes; `shasum -a 256 FokusKerja-<version>.dmg` should print the same value.
+Requires macOS 14 Sonoma or later. Tested on macOS 27 (Apple Silicon, M2).
 
 ## Uninstall
 
@@ -124,8 +126,8 @@ DMG's SHA-256 in its notes; `shasum -a 256 FokusKerja-<version>.dmg` should prin
    rm -rf ~/Library/Application\ Support/FokusKerja
    ```
 
-macOS may also keep a notification permission entry for FokusKerja in **System Settings >
-Notifications**. It disappears on its own once the app is gone.
+macOS may keep a notification permission entry for FokusKerja in **System Settings >
+Notifications** after the app is gone. It is harmless, and macOS removes it at its own pace.
 
 ## How it works
 
