@@ -17,6 +17,7 @@ final class PopoverPanelController {
     private let anchorFrame: @MainActor () -> NSRect?
     private let visibleFrame: @MainActor (NSRect) -> NSRect
     private let makeContent: ContentFactory
+    private let shortcutHandler: (@MainActor (PopoverShortcut) -> Bool)?
 
     private var panel: PopoverPanel?
     private var windowHeight = Graphite.popoverSize.height
@@ -37,8 +38,10 @@ final class PopoverPanelController {
         visibility: PopoverVisibility? = nil,
         anchorFrame: @escaping @MainActor () -> NSRect?,
         visibleFrame: @escaping @MainActor (NSRect) -> NSRect = PopoverPanelController.screenVisibleFrame,
+        shortcutHandler: (@MainActor (PopoverShortcut) -> Bool)? = nil,
         makeContent: @escaping ContentFactory
     ) {
+        self.shortcutHandler = shortcutHandler
         self.animates = animates
         self.dismissesOnResignKey = dismissesOnResignKey
         self.visibility = visibility ?? PopoverVisibility()
@@ -181,6 +184,7 @@ final class PopoverPanelController {
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
         ) { [weak self] event in
             guard let self else { return event }
+            if MainActor.assumeIsolated({ self.handleShortcut(event) }) { return nil }
             guard let translated = PopoverDismissal.event(from: event, screenLocation: NSEvent.mouseLocation) else {
                 return event
             }
@@ -195,6 +199,15 @@ final class PopoverPanelController {
                 MainActor.assumeIsolated { self?.hide() }
             }
         }
+    }
+
+    /// Returns `true` when the event was a popover shortcut and was consumed. Only key presses in
+    /// the popover's own window count, and Space is left alone while the user is typing.
+    private func handleShortcut(_ event: NSEvent) -> Bool {
+        guard let shortcutHandler, let panel, event.window === panel else { return false }
+        let isEditingText = panel.firstResponder is NSTextView
+        guard let shortcut = PopoverShortcut(event: event, isEditingText: isEditingText) else { return false }
+        return shortcutHandler(shortcut)
     }
 
     /// Returns `true` when the event was an Esc that closed the popover and must not travel on.

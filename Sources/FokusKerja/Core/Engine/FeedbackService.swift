@@ -17,7 +17,8 @@ class FeedbackService: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// Asks for notification permission the first time, so the prompt appears before it is needed.
+    /// Asks for notification permission if it was never asked. The engine calls this when a session
+    /// starts, so the prompt appears when the user can see why, not at launch.
     func prepare() {
         guard notificationsAvailable else { return }
         Task { await requestAuthorizationIfUndetermined() }

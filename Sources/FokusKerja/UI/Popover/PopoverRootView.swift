@@ -11,11 +11,15 @@ struct PopoverRootView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(AgentSettings.self) private var agentSettings
     @Environment(ClaudeHookStatus.self) private var hookStatus
+    @Environment(NotificationPermission.self) private var notificationPermission
+    @Environment(PopoverVisibility.self) private var visibility
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawerExpanded = false
     @State private var contentHeight = PopoverRootView.minimumHeight
     @State private var windowHeight = PopoverRootView.minimumHeight
     @State private var topHeight: CGFloat = 0
+    /// Mirrors `notificationPermission.shouldShowHint`, so the row can animate in step with the window.
+    @State private var showsNotificationHint = false
 
     var isPillVisible = false
     var onTogglePill: (() -> Void)?
@@ -35,6 +39,10 @@ struct PopoverRootView: View {
                 HeroRingView()
                 TaskSlotView()
                 ModeGridView()
+                if showsNotificationHint {
+                    NotificationHintRow(onDismiss: { notificationPermission.dismissHint() })
+                        .transition(.opacity)
+                }
                 if !agentSettings.enabled.isEmpty {
                     AgentsStrip()
                         // Content can now exceed the 500 pt minimum, so no spacer slack is left
@@ -69,12 +77,32 @@ struct PopoverRootView: View {
         .onChange(of: windowHeight) { _, newHeight in
             onWindowHeightChange(newHeight)
         }
+        // The answer to the notification prompt (or a change in System Settings) can arrive while
+        // the popover is open, so look again whenever it opens.
+        .task(id: visibility.isVisible) {
+            if visibility.isVisible { await notificationPermission.refresh() }
+        }
+        .onChange(of: notificationPermission.shouldShowHint, initial: true) { _, shows in
+            setNotificationHint(shows)
+        }
         // "Remove All Data & Hook…" sends the user to the hook controls in the drawer.
         .onChange(of: hookStatus.isRemovalRequested) { _, requested in
             if requested { expandDrawer() }
         }
         .onAppear {
             if hookStatus.isRemovalRequested { expandDrawer() }
+        }
+    }
+
+    /// Like the Agents strip: the glass animates with the drawer spring, the window grows at once
+    /// and shrinks once the animation is done.
+    private func setNotificationHint(_ shows: Bool) {
+        guard shows != showsNotificationHint else { return }
+        let curve = SpringCurves.resolved(SpringCurves.drawerReveal, reduceMotion: reduceMotion)
+        withAnimation(curve, completionCriteria: .logicallyComplete) {
+            showsNotificationHint = shows
+        } completion: {
+            windowHeight = contentHeight
         }
     }
 
