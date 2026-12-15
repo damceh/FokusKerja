@@ -18,7 +18,7 @@ All notable changes to FokusKerja are recorded here. The format follows
   - **Remove All Data & Hook…** offers to remove the Claude Code hook first if FokusKerja added
     one (you review the change in the drawer, as before), then asks once more, deletes your XP,
     streaks, settings and the hook script, and quits. If you choose Continue Without Removing,
-    the hook entry stays in `~/.claude/settings.json`.
+    the hook entry, if it is still there, stays in `~/.claude/settings.json`.
 - A **Release** workflow: pushing a `v*` tag tests the code, builds the universal DMG and opens a
   draft GitHub release with the DMG, its SHA-256 and the notes from this file. It refuses a tag
   that does not match the version in `Info.plist`.

@@ -374,7 +374,8 @@ final class ClaudeHookStatusTests {
         let status = makeStatus(beforeReplace: {
             guard gate.value else { return }
             reached.signal()
-            proceed.wait()
+            // Bounded, so a regression fails the test instead of hanging it.
+            _ = proceed.wait(timeout: .now() + 10)
         })
         await status.update(claudeEnabled: true, drawerOpen: true)
         await status.install()
@@ -384,17 +385,17 @@ final class ClaudeHookStatusTests {
         gate.mutate { $0 = true }
 
         let removal = Task { await status.remove() }
-        await withCheckedContinuation { continuation in
+        let editStarted = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             DispatchQueue.global().async {
-                reached.wait()
-                continuation.resume()
+                continuation.resume(returning: reached.wait(timeout: .now() + 10) == .success)
             }
         }
         // The edit is under way. The popover closes now, which asks to cancel the request.
         status.cancelRemoval()
-        proceed.signal()
+        proceed.signal()   // always release the edit, even when it never started
         await removal.value
 
+        #expect(editStarted)
         #expect(finished == 1)
         #expect(try String(contentsOf: settings, encoding: .utf8) == original)
     }

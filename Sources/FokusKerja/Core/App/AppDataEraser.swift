@@ -47,9 +47,14 @@ struct AppDataEraser {
 
         if !removeSupportDirectory() { failures.append(.supportFolder) }
 
+        removePreferences()
+        return failures
+    }
+
+    /// Removes the saved preferences. Cannot fail, so it can be repeated safely.
+    func removePreferences() {
         defaults.removePersistentDomain(forName: domain)
         defaults.synchronize()
-        return failures
     }
 
     private func removeSupportDirectory() -> Bool {

@@ -27,6 +27,7 @@ final class RemoveAllDataFlow {
     private let hookStatus: ClaudeHookStatus
     private let prompts: any RemovalPrompting
     private let erase: () -> [AppDataEraser.Failure]
+    private let sweepPreferences: () -> Void
     private let showHookRemoval: () -> Void
     private let quit: () -> Void
 
@@ -34,12 +35,14 @@ final class RemoveAllDataFlow {
         hookStatus: ClaudeHookStatus,
         prompts: any RemovalPrompting,
         erase: @escaping () -> [AppDataEraser.Failure],
+        sweepPreferences: @escaping () -> Void,
         showHookRemoval: @escaping () -> Void,
         quit: @escaping () -> Void
     ) {
         self.hookStatus = hookStatus
         self.prompts = prompts
         self.erase = erase
+        self.sweepPreferences = sweepPreferences
         self.showHookRemoval = showHookRemoval
         self.quit = quit
     }
@@ -66,12 +69,14 @@ final class RemoveAllDataFlow {
 
     private func confirmAndErase() {
         guard prompts.confirmErase() else { return }
-        let failures = erase()
+        var failures = erase()
+        // One retry, so the report below describes the final state, not a first attempt.
+        if !failures.isEmpty { failures = erase() }
         if !failures.isEmpty {
             prompts.report(failures)
             // The report is a modal alert, and a modal loop lets the running app write its state
-            // back. Erase once more, which also retries the step that failed, before quitting.
-            _ = erase()
+            // back. Sweep the preferences once more; nothing else is retried after the report.
+            sweepPreferences()
         }
         // Quit even after a partial failure: a running app would keep writing its state.
         quit()

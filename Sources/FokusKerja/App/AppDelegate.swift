@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hookStatus: claudeHookStatus,
             prompts: SystemRemovalPrompts(),
             erase: { AppDataEraser().erase() },
+            sweepPreferences: { AppDataEraser().removePreferences() },
             showHookRemoval: { [weak popover] in popover?.show() },
             // Straight out: nothing may write the erased state back, and no tick can run between
             // the erase and the exit.

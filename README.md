@@ -125,7 +125,7 @@ then, after one more confirmation, deletes FokusKerja's data and quits. Then mov
 to the Trash.
 
 If you choose **Continue Without Removing**, FokusKerja's data and the hook script are deleted but
-the hook entry stays in `~/.claude/settings.json`. Claude Code keeps calling the missing script,
+the hook entry, if it is still there, stays in `~/.claude/settings.json`. Claude Code keeps calling the missing script,
 which does nothing harmful, but the entry stays until you remove it yourself. It is better to take
 the hook out first.
 

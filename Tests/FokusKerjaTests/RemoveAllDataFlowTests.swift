@@ -19,9 +19,11 @@ private final class FakePrompts: RemovalPrompting {
 struct RemoveAllDataFlowTests {
     private final class Spy {
         var erased = 0
+        var swept = 0
         var quit = 0
         var hookRemovalShown = 0
-        var failures: [AppDataEraser.Failure] = []
+        /// What each erase attempt returns, in order; further attempts return no failures.
+        var attempts: [[AppDataEraser.Failure]] = []
     }
 
     private struct Setup {
@@ -44,7 +46,8 @@ struct RemoveAllDataFlowTests {
         let flow = RemoveAllDataFlow(
             hookStatus: status,
             prompts: prompts,
-            erase: { spy.erased += 1; return spy.failures },
+            erase: { spy.erased += 1; return spy.attempts.isEmpty ? [] : spy.attempts.removeFirst() },
+            sweepPreferences: { spy.swept += 1 },
             showHookRemoval: { spy.hookRemovalShown += 1 },
             quit: { spy.quit += 1 }
         )
@@ -127,34 +130,49 @@ struct RemoveAllDataFlowTests {
         #expect(s.spy.erased == 1)
     }
 
-    @Test func partialFailuresAreReportedAndTheAppStillQuits() {
+    @Test func aFailureIsRetriedOnceAndOnlyTheFinalStateIsReported() {
         let s = makeSetup(hookInstalled: false)
         defer { s.scratch.cleanUp() }
-        s.spy.failures = [.supportFolder]
+        s.spy.attempts = [[.supportFolder, .loginItem], [.supportFolder]]
 
         s.flow.start()
 
+        #expect(s.spy.erased == 2)
         #expect(s.prompts.reported == [[.supportFolder]])
         #expect(s.spy.quit == 1)
     }
 
-    @Test func afterAFailureTheEraseRunsOnceMoreBecauseTheReportDialogRunsAModalLoop() {
+    @Test func aFailureThatTheRetryFixesIsNeverReported() {
         let s = makeSetup(hookInstalled: false)
         defer { s.scratch.cleanUp() }
-        s.spy.failures = [.loginItem]
+        s.spy.attempts = [[.loginItem], []]
 
         s.flow.start()
 
-        // Anything the app wrote back while the dialog was open is erased again before quitting.
         #expect(s.spy.erased == 2)
+        #expect(s.prompts.reported.isEmpty)
+        #expect(s.spy.quit == 1)
     }
 
-    @Test func aCleanEraseRunsOnlyOnce() {
+    @Test func afterTheReportOnlyThePreferencesAreSweptAgainBecauseTheDialogRunsAModalLoop() {
+        let s = makeSetup(hookInstalled: false)
+        defer { s.scratch.cleanUp() }
+        s.spy.attempts = [[.loginItem], [.loginItem]]
+
+        s.flow.start()
+
+        // Anything the app wrote back while the dialog was open goes again; nothing else is retried.
+        #expect(s.spy.erased == 2)
+        #expect(s.spy.swept == 1)
+    }
+
+    @Test func aCleanEraseRunsOnceAndNeedsNoSweep() {
         let s = makeSetup(hookInstalled: false)
         defer { s.scratch.cleanUp() }
 
         s.flow.start()
 
         #expect(s.spy.erased == 1)
+        #expect(s.spy.swept == 0)
     }
 }
