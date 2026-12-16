@@ -31,8 +31,8 @@ enum TimeFormat {
         "\((max(0, seconds) + 59) / 60)m"
     }
 
-    /// `1.3×`.
-    static func multiplier(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1))) + "×"
+    /// `1.3×`, or `1,3×` where the decimal separator is a comma. Follows the user's region by default.
+    static func multiplier(_ value: Double, locale: Locale = .current) -> String {
+        value.formatted(.number.precision(.fractionLength(1)).locale(locale)) + "×"
     }
 }
