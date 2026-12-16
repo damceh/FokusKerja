@@ -8,6 +8,11 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ### Added
 
+- **A designed installer window.** Opening the DMG now shows a Graphite window with the logo's
+  ring, a drag path from the app to Applications, and the first-launch steps for the unnotarized
+  app (System Settings › Privacy & Security › Open Anyway, or right-click › Open on macOS 14), each
+  in English with an Indonesian line. The mounted volume wears the app icon. See
+  [ADR 0006](docs/adr/0006-committed-dmg-layout.md).
 - **Indonesian.** FokusKerja now speaks Bahasa Indonesia as well as English, following the system
   language (English for any other language). Menus, the popover, the pill, alerts and notifications
   are all translated. The strings live in `Resources/Localizable.xcstrings`, and tests fail when

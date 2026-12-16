@@ -250,6 +250,12 @@ swift test      # unit tests (XCTest + Swift Testing)
 ./scripts/make-release.sh   # universal release build packed into dist/FokusKerja-<version>.dmg
 ```
 
+The window you see when you open the DMG (background, icon positions, the first-launch steps) lives
+in `scripts/dmg/`. After changing it, run `./scripts/dmg/regenerate-layout.sh` and commit
+`background.tiff` and `DS_Store.template`; `make-release.sh` only copies them, so a release needs
+no extra tool ([ADR 0006](docs/adr/0006-committed-dmg-layout.md)). The **Package** workflow builds the
+DMG for pull requests that touch these files and attaches it to the run, so you can try it.
+
 To publish a release: raise `CFBundleShortVersionString` in `Info.plist`, move the `[Unreleased]`
 notes in `CHANGELOG.md` under the new version, merge to `main`, then push a tag that matches it:
 

@@ -200,6 +200,10 @@ State changes animate on events (`.adaptiveAnimation(_, value:)`), never on ever
 
 When notifications are denied, or allowed without alerts enabled, a `32 pt` recessed row sits below the mode grid: a `bell.slash` glyph, "Notifications are off. Overtime only plays a sound.", an `Open Settings` text button and a dismiss `xmark`. It appears and disappears with the drawer spring, like the Agents strip, and the window grows at once and shrinks after the animation. Dismissing is remembered; allowing notifications again clears the dismissal.
 
+## DMG Installer
+
+The window you see on opening `FokusKerja-<version>.dmg`: `660 × 400 pt` of content (the picture is `440 pt` tall so no macOS version shows a gap), Graphite canvas (`#1E1E20` to `#0E0E10`), a faint copy of the icon's ring behind a dotted blue drag path from the app to Applications, `128 pt` icons at `(170, 150)` and `(490, 150)`, and the first-launch steps below. Step 1 is *Drag FokusKerja to Applications*; step 2 is *Blocked on first launch? System Settings › Privacy & Security › Open Anyway*, with *macOS 14: right-click the app › Open · klik kanan aplikasi › Open* in muted text, because the app is not notarized. Every line has an Indonesian line under it (the macOS 14 footnote carries its Indonesian on the same line, after a `·`), since the picture cannot follow the system language. Finder's own icon labels sit on mid-tone `#777777` plates (about `4.5:1` against both white and black), because Finder colors them by the user's appearance, not by the picture. Keep important content inside the top `390 pt`.
+
 ## Languages
 
 English and Indonesian. Indonesian text is often longer (`Istirahat Singkat`, `Target Fokus Harian`), so a label in a fixed-width slot keeps `lineLimit(1)` and `minimumScaleFactor`, and wrapping text sits in slots that grow. Units follow the language: `2h 15m` becomes `2j 15m`, `/day` becomes `/hari`. Mode names, the status label and the overtime pill subtitle come from `String(localized:)`, so they change with the system language. The normal pill subtitle (`Focus • 1.3×`, `+40 XP • Focus`) is built from the localized mode name and carries no words of its own.

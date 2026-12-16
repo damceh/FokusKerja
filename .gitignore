@@ -3,3 +3,7 @@ dist/
 .DS_Store
 .omp/
 plans/
+
+# DMG installer: intermediates of scripts/dmg/regenerate-layout.sh (background.tiff is the committed asset)
+scripts/dmg/background.png
+scripts/dmg/background@2x.png
