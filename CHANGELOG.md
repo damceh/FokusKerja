@@ -6,6 +6,11 @@ All notable changes to FokusKerja are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+A release about the parts around the timer: a fuller menu-bar menu, keyboard shortcuts, English and
+Indonesian, a designed installer, and safer handling of your saved progress.
+
 ### Added
 
 - **A designed installer window.** Opening the DMG now shows a Graphite window with the logo's
@@ -114,6 +119,7 @@ Initial release: a menu-bar focus timer with a floating pill, a daily goal, XP, 
 streaks. Coffee and Scrolling sessions use soft friction (overtime count-up and XP drain) and never
 lock the screen.
 
-[Unreleased]: https://github.com/damceh/FokusKerja/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/damceh/FokusKerja/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/damceh/FokusKerja/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/damceh/FokusKerja/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/damceh/FokusKerja/releases/tag/v0.1.0
