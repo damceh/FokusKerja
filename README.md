@@ -296,7 +296,7 @@ other setups. Not yet verified:
 - Multiple displays and the popover over full-screen Spaces
 - Running with Reduce Motion turned on
 - How the Indonesian text fits in the popover and the pill at every state (the layouts scale long labels down, but I have not looked at each one)
-- macOS versions other than the one above (the installer window is only checked on one version, and in light mode)
+- macOS versions other than the one above (the installer window has only been seen on one macOS version and only in light mode; dark mode and macOS 14 and 15 have not been checked)
 - Intel Macs: the DMG is universal, but it has only been run on Apple Silicon
 - Launch at Login for the ad-hoc signed app installed from the DMG
 
