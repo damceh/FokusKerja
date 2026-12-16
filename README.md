@@ -290,12 +290,14 @@ under `.agents/` are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.
 
 ## Status and known limitations
 
-Version `0.2.0`. It's a personal project built around my own workflow, so it may have rough edges on
+Version `0.3.0`. It's a personal project built around my own workflow, so it may have rough edges on
 other setups. Not yet verified:
 
 - Multiple displays and the popover over full-screen Spaces
 - Running with Reduce Motion turned on
 - How the Indonesian text fits in the popover and the pill at every state (the layouts scale long labels down, but I have not looked at each one)
-- macOS versions other than the one above
+- macOS versions other than the one above (the installer window is only checked on one version, and in light mode)
+- Intel Macs: the DMG is universal, but it has only been run on Apple Silicon
+- Launch at Login for the ad-hoc signed app installed from the DMG
 
 Issues and notes are welcome.
